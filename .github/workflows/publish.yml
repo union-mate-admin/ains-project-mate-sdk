@@ -4,14 +4,32 @@ on:
   push:
     tags:
       - "v*"
+  schedule:
+    # Weekly dependency & security check (Sundays 02:00 UTC):
+    # - 5-day cooldown on normal updates; security advisories bypass cooldown immediately
+    # - Dev-only updates open a PR on chore/weekly-deps (no publish)
+    # - Runtime/security updates pass full tests + audit, bump patch, commit, and publish
+    - cron: "0 2 * * 0"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Workflow mode"
+        type: choice
+        default: publish
+        options:
+          - publish
+          - weekly-deps-dry-run
+          - weekly-deps
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   publish:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'publish')
+    permissions:
+      contents: read
+      id-token: write
     uses: union-mate/.github/.github/workflows/publish-sdk.yml@main
     with:
       npm_dir: ts
@@ -32,6 +50,42 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: python-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+          skip-existing: true
+
+  weekly-deps:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'weekly-deps' || inputs.mode == 'weekly-deps-dry-run'))
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    uses: union-mate/.github/.github/workflows/weekly-deps.yml@main
+    with:
+      npm_dir: ts
+      embed_dir: embed
+      python_dir: python
+      cooldown_days: 5
+      version_bump: patch
+      provenance: true
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'weekly-deps-dry-run' }}
+    secrets: inherit
+
+  publish-pypi-deps:
+    name: Publish upgraded Python SDK to PyPI (Trusted Publishing)
+    needs: [weekly-deps]
+    if: needs.weekly-deps.outputs.publish_python == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist-deps
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
