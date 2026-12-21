@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-ts:
+    name: TypeScript SDK (ains-project-mate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm pack --dry-run
+
+  test-embed:
+    name: Embed SDK (ains-project-mate-embed)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: embed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm pack --dry-run
+
+  test-python:
+    name: Python SDK (ains-project-mate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --upgrade pip build twine
+      - run: python -m pip install -e .
+      - run: python -m unittest discover -s tests -t .
+      - run: python -m build
+      - run: python -m twine check dist/*
+
+  validate-blog:
+    name: Validate blog facts & topics
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify JSON schemas, OpenAPI alignment, and buyer copy rules
+        run: |
+          node - <<'EOF'
+          import { readFileSync } from "node:fs";
+          const product = JSON.parse(readFileSync("blog/product.json", "utf8"));
+          const factsProd = JSON.parse(readFileSync("blog/facts/product.json", "utf8"));
+          const factsLimits = JSON.parse(readFileSync("blog/facts/limits.json", "utf8"));
+          const factsPrices = JSON.parse(readFileSync("blog/facts/prices.json", "utf8"));
+          const openapi = JSON.parse(readFileSync("blog/facts/openapi.tracker.json", "utf8"));
+          const topics = JSON.parse(readFileSync("blog/topics.json", "utf8")).topics;
+          if (!product.forbidAIWord) throw new Error("Project Mate blog/product.json must keep forbidAIWord=true");
+          if (!Array.isArray(topics) || topics.length < 20) throw new Error("Expected at least 20 topics");
+          const ids = new Set();
+          for (const t of topics) {
+            if (ids.has(t.id)) throw new Error(`Duplicate topic id: ${t.id}`);
+            ids.add(t.id);
+            for (const ep of t.endpoints ?? []) {
+              const [, p] = ep.split(" ");
+              if (!openapi.paths?.[p]) throw new Error(`Topic ${t.id} references unknown OpenAPI path: ${p}`);
+            }
+            for (const ref of t.facts ?? []) {
+              const [file, key = ""] = ref.split("#");
+              const ok =
+                (file === "product" && (!key || factsProd.features?.[key] || factsProd[key])) ||
+                (file === "prices" && (!key || factsPrices.ops?.[key] || factsPrices[key])) ||
+                (file === "limits" && (!key || factsLimits[key])) ||
+                (file === "mcp" && (!key || factsProd.mcp?.toolInfo?.[key])) ||
+                (file === "openapi" && key && openapi.paths?.[key]);
+              if (!ok) throw new Error(`Topic ${t.id} has broken fact ref: ${ref}`);
+            }
+          }
+          const corpus = [
+            readFileSync("blog/product.json", "utf8"),
+            readFileSync("blog/facts/product.json", "utf8"),
+            readFileSync("blog/topics.json", "utf8"),
+            readFileSync("README.md", "utf8"),
+          ].join("\n").replace(/https?:\/\/\S+/g, "");
+          if (/\bAI\b/.test(corpus)) throw new Error("Found forbidden standalone word 'AI' in buyer-facing Project Mate files");
+          console.log(`Validated ${topics.length} topics and ${Object.keys(openapi.paths).length} OpenAPI paths cleanly.`);
+          EOF

@@ -1,0 +1,71 @@
+# ains-project-mate
+
+Python client (Python 3.11+) for the [Project Mate](https://brain.ai-no-te.io/tracker) API: shared work lists, leases, hand-offs and embed tokens for apps that run agents.
+
+- Includes the generated OpenAPI data classes under `ains_tracker_api.models`.
+- Automatic `Idempotency-Key` on writes, kept identical across retries on `429`, `5xx`, `409 in_progress` / `busy` and network errors.
+- Conditional polling (`ETag` / `If-None-Match` -> `304 Not Modified`) for free unchanged polls on `list_items`.
+- Typed errors including `VersionConflictError` (`current_version`), `AssignedConflictError` (`holder`, `lease_until`), `BalanceEmptyError` and `RateLimitError`.
+
+## Install
+
+```sh
+pip install ains-project-mate
+```
+
+## Quickstart
+
+```python
+import os
+from ains_project_mate import ProjectMate, VersionConflictError
+
+with ProjectMate(
+    api_key=os.environ["AINS_API_KEY"],
+    workspace="team-alpha",
+    actor="planner-1",
+    actor_kind="agent",
+    session="run-01",
+) as pm:
+    project = pm.create_project("APP", "Launch")["project"]
+    item = pm.create_item(project_id=project["key"], title="Write onboarding guide", priority="high")["item"]
+
+    taken = pm.assign_next(
+        filter={"project_id": "APP", "unblocked_only": True, "exclude_tags": ["needs-human"]},
+    )
+    if taken:
+        pm.add_comment(taken["item"]["id"], "Draft started.")
+        try:
+            pm.update_item(
+                taken["item"]["id"],
+                expected_version=taken["item"]["version"],
+                status="in_review",  # releases the lease when require_review is enabled (or use "done")
+                links=[{"label": "PR #42", "url": "https://github.com/example/app/pull/42"}],
+            )
+        except VersionConflictError as err:
+            print("Stale version; current is", err.current_version)
+            raise
+
+    # Workspace settings, outbound signed webhooks, and scoped embed tokens
+    pm.set_settings(require_review=True)
+    wh = pm.create_webhook(
+        url="https://hooks.example.com/project-mate",
+        events=["item.status_changed", "item.stale", "comment.created"],
+    )["webhook"]
+    embed = pm.mint_embed_token(
+        origin="https://app.example.com",
+        actor="alice@example.com",
+        actor_kind="person",
+        project_ids=["APP"],
+        scopes=["items:create", "items:status", "comments:create"],
+    )
+
+    poll1 = pm.list_items(project_id="APP")
+    poll2 = pm.list_items(project_id="APP", if_none_match=poll1["etag"])
+    print("Changed?", poll2["modified"])
+```
+
+## Links
+
+- Docs: <https://dev-brain.ai-no-te.io/docs/tracker/quickstart>
+- OpenAPI: <https://dev-brain.ai-no-te.io/docs/tracker/openapi.json>
+- API base URL: `https://projects.ai-no-te.io`

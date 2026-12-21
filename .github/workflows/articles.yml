@@ -1,0 +1,38 @@
+name: Project Mate Articles
+
+on:
+  schedule:
+    # Mondays and Thursdays at 00:10 UTC (non-overlapping with other union-mate topic repos)
+    - cron: "10 0 * * 1,4"
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Task to run"
+        type: choice
+        default: daily
+        options:
+          - daily
+          - check-keys
+      dry_run:
+        description: "Dry run (no writer calls, no posts, no commits)"
+        type: boolean
+        default: false
+      day:
+        description: "Optional past UTC date (YYYY-MM-DD) to resume; empty means today"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  articles:
+    uses: union-mate/.github/.github/workflows/publish-articles.yml@main
+    with:
+      config_path: blog/product.json
+      content_repo: union-mate/ains-blog-content
+      content_branch: main
+      task: ${{ inputs.task || 'daily' }}
+      dry_run: ${{ inputs.dry_run || false }}
+      day: ${{ inputs.day || '' }}
+    secrets: inherit

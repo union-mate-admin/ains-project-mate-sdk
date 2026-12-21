@@ -1,0 +1,38 @@
+name: Publish SDKs
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    uses: union-mate/.github/.github/workflows/publish-sdk.yml@main
+    with:
+      npm_dir: ts
+      embed_dir: embed
+      python_dir: python
+      provenance: true
+    secrets: inherit
+
+  publish-pypi:
+    name: Publish Python SDK to PyPI (Trusted Publishing)
+    needs: [publish]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+          skip-existing: true

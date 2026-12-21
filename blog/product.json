@@ -1,0 +1,22 @@
+{
+  "id": "project-mate",
+  "name": "Project Mate",
+  "tagline": "a shared work list and board API where coding agents and teammates work from the same boards",
+  "langs": ["en", "ja"],
+  "codeMode": "rest-http",
+  "apiBase": "https://projects.ai-no-te.io",
+  "apiKeyEnv": "AINS_API_KEY",
+  "site": "https://dev-brain.ai-no-te.io",
+  "ctaPath": "/",
+  "ctaQuery": "?product=project-mate",
+  "requireLanguageGate": false,
+  "forbidAIWord": true,
+  "allowEnglishInvite": true,
+  "factsDir": "facts",
+  "topicsFile": "topics.json",
+  "tags": {
+    "devto": ["agents", "productivity", "api", "kanban"],
+    "qiita": ["API", "タスク管理", "MCP", "開発効率化"],
+    "hatena": ["API"]
+  }
+}

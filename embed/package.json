@@ -1,0 +1,53 @@
+{
+  "name": "ains-project-mate-embed",
+  "version": "0.2.0",
+  "description": "Embed the Project Mate board in your product with one script and one callback.",
+  "keywords": [
+    "project-mate",
+    "embed",
+    "board",
+    "kanban",
+    "tasks",
+    "agents",
+    "iframe",
+    "sdk"
+  ],
+  "type": "module",
+  "main": "dist/tracker-embed.esm.js",
+  "module": "dist/tracker-embed.esm.js",
+  "types": "index.d.ts",
+  "files": [
+    "dist/tracker-embed.esm.js",
+    "dist/tracker-embed.min.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "license": "MIT",
+  "homepage": "https://dev-brain.ai-no-te.io/docs/tracker/embed",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/union-mate/ains-project-mate-sdk.git",
+    "directory": "embed"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.8.0",
+    "vitest": "^5.1.2"
+  }
+}

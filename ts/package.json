@@ -1,0 +1,54 @@
+{
+  "name": "ains-project-mate",
+  "version": "0.2.0",
+  "description": "TypeScript client for the Project Mate API: shared work lists, leases, hand-offs and embed tokens for apps that run agents.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "ains",
+    "project-mate",
+    "kanban",
+    "tasks",
+    "agents",
+    "sdk"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://dev-brain.ai-no-te.io/docs/tracker/quickstart",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/union-mate/ains-project-mate-sdk.git",
+    "directory": "ts"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}
