@@ -17,18 +17,11 @@
     "README.md",
     "LICENSE"
   ],
-  "keywords": [
-    "ains",
-    "project-mate",
-    "kanban",
-    "tasks",
-    "agents",
-    "sdk"
-  ],
+  "keywords": ["ains", "project-mate", "kanban", "tasks", "agents", "sdk", "multi-agent", "task-queue", "agent-orchestration", "mcp"],
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://dev-brain.ai-no-te.io/docs/tracker/quickstart",
+  "homepage": "https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart",
   "repository": {
     "type": "git",
     "url": "https://github.com/union-mate/ains-project-mate-sdk.git",

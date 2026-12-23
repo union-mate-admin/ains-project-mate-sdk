@@ -9,7 +9,7 @@ dependencies = [
     "attrs>=22.2.0",
 ]
 license = "MIT"
-keywords = ["ains", "project-mate", "kanban", "tasks", "agents", "sdk"]
+keywords = ["ains", "project-mate", "kanban", "tasks", "agents", "sdk", "multi-agent", "task-queue", "agent-orchestration", "mcp"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
@@ -21,8 +21,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://dev-brain.ai-no-te.io/docs/tracker/quickstart"
-Documentation = "https://dev-brain.ai-no-te.io/docs/tracker/quickstart"
+Homepage = "https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart"
+Documentation = "https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart"
 Repository = "https://github.com/union-mate/ains-project-mate-sdk"
 
 [build-system]

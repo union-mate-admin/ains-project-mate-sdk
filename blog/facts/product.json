@@ -11,8 +11,8 @@
     "key_env": "AINS_API_KEY",
     "test_key_prefix": "ainsb_test_",
     "guarantee": "If two of your agents are ever given the same item at the same time, that month's Project Mate charges come back.",
-    "console_url": "https://dev-brain.ai-no-te.io/?product=project-mate",
-    "docs_url": "https://dev-brain.ai-no-te.io/docs/tracker/quickstart",
+    "console_url": "https://dev-projectmate.ai-no-te.io/?product=project-mate",
+    "docs_url": "https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart",
     "http_status_codes": [
       "200",
       "201",
