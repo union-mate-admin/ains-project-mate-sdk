@@ -88,6 +88,31 @@ const { token, embed_url } = await teamBoard.mintEmbedToken({
 });
 ```
 
+## Check a webhook delivery
+
+Pass the body exactly as received, before any JSON parsing. `verifyWebhook` checks the signature and that the delivery is at most 5 minutes old, then returns the event:
+
+```ts
+import { verifyWebhook, WebhookSignatureError } from "ains-project-mate";
+
+export async function POST(request: Request): Promise<Response> {
+  try {
+    const event = await verifyWebhook({
+      payload: await request.text(),
+      signature: request.headers.get("x-projectmate-signature"),
+      secret: process.env.PROJECT_MATE_WEBHOOK_SECRET!,
+    });
+    console.log(event.type, event.item?.key);
+    return new Response("ok");
+  } catch (err) {
+    if (err instanceof WebhookSignatureError) return new Response("bad signature", { status: 400 });
+    throw err;
+  }
+}
+```
+
+A delivery can arrive twice: keep the `event.id` values you handled.
+
 ## Links
 
 - Docs: <https://dev-brain.ai-no-te.io/docs/tracker/quickstart>

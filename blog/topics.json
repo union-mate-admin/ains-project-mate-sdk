@@ -42,7 +42,7 @@
       "use_case": "ops-team",
       "label": "Event-driven board integrations",
       "angle_title": "React to board changes immediately with signed outbound webhooks",
-      "angle": "Register up to 5 HTTPS webhooks per workspace on POST /tracker/v1/workspace/webhooks, subscribe to item.status_changed or comment.created, and verify X-ProjectMate-Signature.",
+      "angle": "Register up to 5 HTTPS webhooks per workspace on POST /tracker/v1/workspace/webhooks, subscribe to item.status_changed or comment.created, and verify X-ProjectMate-Signature (t=<unix seconds>,v1=<hex>) over '<unix seconds>.<raw body>'.",
       "endpoints": ["POST /tracker/v1/workspace/webhooks", "GET /tracker/v1/workspace/webhooks", "PATCH /tracker/v1/workspace/webhooks/{id}"],
       "facts": ["product#", "product#webhooks", "limits#webhooks", "openapi#/tracker/v1/workspace/webhooks"]
     },
@@ -69,7 +69,7 @@
       "use_case": "ops-team",
       "label": "Least-privilege agent credentials",
       "angle_title": "Bound agent blast radius with scoped API keys and daily spend caps",
-      "angle": "Restrict keys by allowed_workspaces, allowed_projects, granular scopes and daily_spend_cap_micros, and handle 403 scope_denied or daily_cap_exceeded cleanly.",
+      "angle": "Restrict keys to a workspaces allowlist, pin actor and actor_kind, use read_only and deny_workspace_delete, set a daily spend cap, and handle 429 key_spend_cap with Retry-After cleanly.",
       "endpoints": ["GET /tracker/v1/projects", "GET /tracker/v1/items", "POST /tracker/v1/items"],
       "facts": ["product#", "product#scoped_keys", "product#errors", "prices#free_calls"]
     },

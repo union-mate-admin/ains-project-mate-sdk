@@ -97,7 +97,7 @@
       "X-ProjectMate-Event",
       "X-ProjectMate-Delivery"
     ],
-    "signature_format": "sha256=<hex HMAC-SHA256 of raw request body using the webhook secret>"
+    "signature_format": "t=<unix seconds>,v1=<hex HMAC-SHA256 of '<unix seconds>.<raw request body>' using the webhook secret>"
   },
   "mcp": {
     "endpoint": "/tracker/v1/mcp",
@@ -345,8 +345,7 @@
     "assignment_required",
     "review_required",
     "read_only",
-    "scope_denied",
-    "daily_cap_exceeded",
+    "key_spend_cap",
     "console_only",
     "sandbox_limit",
     "origin_not_allowed",
@@ -415,11 +414,11 @@
     },
     "webhooks": {
       "id": "webhooks",
-      "summary": "Register up to 5 outbound HTTPS webhooks per workspace via POST /tracker/v1/workspace/webhooks (list with GET, update with PATCH, remove with DELETE). Subscribe to up to 8 event types (item.created, item.changed, item.status_changed, item.assigned, item.released, item.stale, item.removed, comment.created). Every delivery carries X-ProjectMate-Signature (sha256=<hex HMAC-SHA256> over the raw body), X-ProjectMate-Event, and X-ProjectMate-Delivery."
+      "summary": "Register up to 5 outbound HTTPS webhooks per workspace via POST /tracker/v1/workspace/webhooks (list with GET, update with PATCH, remove with DELETE). Subscribe to up to 8 event types (item.created, item.changed, item.status_changed, item.assigned, item.released, item.stale, item.removed, comment.created). Every delivery carries X-ProjectMate-Signature (t=<unix seconds>,v1=<hex>, where v1 is the HMAC-SHA256 of '<unix seconds>.<raw body>' keyed with the whsec_ secret), X-ProjectMate-Event, and X-ProjectMate-Delivery."
     },
     "scoped_keys": {
       "id": "scoped_keys",
-      "summary": "API keys can be restricted in the console by allowed_workspaces, allowed_projects, granular scopes, and an optional daily_spend_cap_micros per-key daily spend ceiling. Calls outside a key's scope return 403 forbidden (detail scope_denied); calls past the daily cap return 403 forbidden (detail daily_cap_exceeded)."
+      "summary": "API keys can be restricted in the console: a workspaces allowlist, a pinned actor and actor_kind, read_only, deny_workspace_delete, and an optional per-key daily spend cap set by the owner (daily_spend_cap_micros, counted per UTC day). A read-only key that writes gets 403 (detail read_only). Calls past the daily cap answer 429 rate_limited with detail key_spend_cap and a Retry-After header until the next UTC day."
     },
     "comments_history": {
       "id": "comments_history",

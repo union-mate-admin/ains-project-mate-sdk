@@ -20,6 +20,8 @@ from typing import Any, Literal
 
 import httpx2
 
+from .webhooks import WebhookSignatureError, verify_webhook
+
 __all__ = [
     "ProjectMate",
     "ProjectMateError",
@@ -39,6 +41,8 @@ __all__ = [
     "UnavailableError",
     "ConnectionError",
     "InvalidResponseError",
+    "WebhookSignatureError",
+    "verify_webhook",
     "DEFAULT_BASE_URL",
 ]
 __version__ = "0.2.0"
