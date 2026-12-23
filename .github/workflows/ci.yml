@@ -73,6 +73,31 @@ jobs:
       - run: python -m build
       - run: python -m twine check dist/*
 
+  # Agents competing for the same items on the real API. Needs the repository secret AINS_TEST_API_KEY: a free test key
+  # (ainsb_test_...), whose sandbox is cleared after 24 h. Without it the tests are skipped and the job says so.
+  live-api:
+    name: Real API, competing agents
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AINS_API_KEY: ${{ secrets.AINS_TEST_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: test -n "$AINS_API_KEY" || echo "::notice::AINS_TEST_API_KEY is not set, so the real API was not tested."
+      - run: npm ci --no-audit --no-fund && node --experimental-strip-types --no-warnings --test test/live.test.ts
+        working-directory: ts
+      - run: python -m pip install -e . && python -m unittest tests.test_live
+        working-directory: python
+
   validate-blog:
     name: Validate blog facts & topics
     runs-on: ubuntu-latest
