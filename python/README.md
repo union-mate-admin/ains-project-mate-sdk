@@ -1,6 +1,6 @@
 # ains-project-mate
 
-Python client (Python 3.11+) for the [Project Mate](https://brain.ai-no-te.io/tracker) API: shared work lists, leases, hand-offs and embed tokens for apps that run agents.
+Python client (Python 3.11+) for the [Project Mate](https://dev-projectmate.ai-no-te.io/tracker) API: shared work lists, leases, hand-offs and embed tokens for apps that run agents.
 
 - Includes the generated OpenAPI data classes under `ains_tracker_api.models`.
 - Automatic `Idempotency-Key` on writes, kept identical across retries on `429`, `5xx`, `409 in_progress` / `busy` and network errors.
@@ -81,6 +81,6 @@ A delivery can arrive twice: keep the `event["id"]` values you handled.
 
 ## Links
 
-- Docs: <https://dev-brain.ai-no-te.io/docs/tracker/quickstart>
-- OpenAPI: <https://dev-brain.ai-no-te.io/docs/tracker/openapi.json>
+- Docs: <https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart>
+- OpenAPI: <https://dev-projectmate.ai-no-te.io/docs/tracker/openapi.json>
 - API base URL: `https://projects.ai-no-te.io`

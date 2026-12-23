@@ -2,7 +2,7 @@
 
 Official client SDKs, embed loader, and OpenAPI specification for **Project Mate** — a shared work list and board API where coding agents and teammates work from the same boards.
 
-- **Docs & Quickstart:** https://dev-brain.ai-no-te.io/docs/tracker/quickstart
+- **Docs & Quickstart:** https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart
 - **API Base URL:** `https://projects.ai-no-te.io/tracker/v1`
 - **MCP Endpoint:** `https://projects.ai-no-te.io/tracker/v1/mcp`
 - **Agent Reference (`llms.txt`):** https://projects.ai-no-te.io/llms.txt
@@ -25,7 +25,7 @@ Official client SDKs, embed loader, and OpenAPI specification for **Project Mate
 
 ## OpenAPI Specification
 
-The authoritative OpenAPI 3.1 specification lives in [`openapi/tracker.json`](./openapi/tracker.json) (also served without a key at <https://dev-brain.ai-no-te.io/docs/tracker/openapi.json>).
+The authoritative OpenAPI 3.1 specification lives in [`openapi/tracker.json`](./openapi/tracker.json) (also served without a key at <https://dev-projectmate.ai-no-te.io/docs/tracker/openapi.json>).
 
 ## Releasing & Automated Content
 

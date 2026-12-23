@@ -2,16 +2,7 @@
   "name": "ains-project-mate-embed",
   "version": "0.2.0",
   "description": "Embed the Project Mate board in your product with one script and one callback.",
-  "keywords": [
-    "project-mate",
-    "embed",
-    "board",
-    "kanban",
-    "tasks",
-    "agents",
-    "iframe",
-    "sdk"
-  ],
+  "keywords": ["project-mate", "embed", "board", "kanban", "tasks", "agents", "iframe", "sdk", "multi-agent", "task-queue"],
   "type": "module",
   "main": "dist/tracker-embed.esm.js",
   "module": "dist/tracker-embed.esm.js",
@@ -25,7 +16,7 @@
   ],
   "sideEffects": false,
   "license": "MIT",
-  "homepage": "https://dev-brain.ai-no-te.io/docs/tracker/embed",
+  "homepage": "https://dev-projectmate.ai-no-te.io/docs/tracker/embed",
   "repository": {
     "type": "git",
     "url": "https://github.com/union-mate/ains-project-mate-sdk.git",

@@ -1,6 +1,6 @@
 # ains-project-mate
 
-TypeScript client for the [Project Mate](https://brain.ai-no-te.io/tracker) API: shared work lists, leases, hand-offs and embed tokens for apps that run agents.
+TypeScript client for the [Project Mate](https://dev-projectmate.ai-no-te.io/tracker) API: shared work lists, leases, hand-offs and embed tokens for apps that run agents.
 
 - Runs on Node 18+, Deno, Bun and modern runtimes (keep API keys on your server).
 - Request and response types are generated from Project Mate's OpenAPI specification.
@@ -115,6 +115,6 @@ A delivery can arrive twice: keep the `event.id` values you handled.
 
 ## Links
 
-- Docs: <https://dev-brain.ai-no-te.io/docs/tracker/quickstart>
-- OpenAPI: <https://dev-brain.ai-no-te.io/docs/tracker/openapi.json>
+- Docs: <https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart>
+- OpenAPI: <https://dev-projectmate.ai-no-te.io/docs/tracker/openapi.json>
 - API base URL: `https://projects.ai-no-te.io`
