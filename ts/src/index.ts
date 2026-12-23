@@ -5,6 +5,9 @@
 import createClient from "openapi-fetch";
 import type { components, paths } from "./generated/tracker.js";
 
+export { verifyWebhook, WebhookSignatureError } from "./webhooks.ts";
+export type { VerifyWebhookOptions, WebhookEvent, WebhookEventType } from "./webhooks.ts";
+
 type S = components["schemas"];
 
 export type ActorKind = "agent" | "person";

@@ -3,7 +3,7 @@
 ## Reporting a Vulnerability
 
 Please do not open a public GitHub issue for security vulnerabilities.
-Report security concerns privately via GitHub Security Advisories on this repository or through the contact channel listed at https://dev-brain.ai-no-te.io/docs/security.
+Report security concerns privately by email to contact@ai-no-te.io (the address in our [security.txt](https://dev-brain.ai-no-te.io/.well-known/security.txt)).
 
 ## Key Safety
 

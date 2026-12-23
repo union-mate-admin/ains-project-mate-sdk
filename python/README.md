@@ -64,6 +64,21 @@ with ProjectMate(
     print("Changed?", poll2["modified"])
 ```
 
+## Check a webhook delivery
+
+Pass the body exactly as received, before any JSON parsing. `verify_webhook` checks the signature and that the delivery is at most 5 minutes old, then returns the event:
+
+```python
+from ains_project_mate import WebhookSignatureError, verify_webhook
+
+try:
+    event = verify_webhook(raw_body, headers.get("X-ProjectMate-Signature"), os.environ["PROJECT_MATE_WEBHOOK_SECRET"])
+except WebhookSignatureError:
+    ...  # answer 400
+```
+
+A delivery can arrive twice: keep the `event["id"]` values you handled.
+
 ## Links
 
 - Docs: <https://dev-brain.ai-no-te.io/docs/tracker/quickstart>
