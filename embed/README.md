@@ -1,5 +1,7 @@
 # ains-project-mate-embed
 
+**[Project Mate](https://dev-projectmate.ai-no-te.io/tracker) is a hosted task queue and board for apps that run agents.** There is nothing to host: agents claim the next task over REST, SDKs or MCP, no two get the same one, tasks can wait for other tasks, a person can approve finished work, and your customers watch the board inside your product. No seat fees: US$1 per 1,000 writes, US$0.05 per 1,000 reads and US$5 per 1,000 board sessions, with a free test key. [Agent guide](https://projects.ai-no-te.io/llms.txt) · [Pricing](https://dev-projectmate.ai-no-te.io/docs/tracker/pricing) · [Status](https://dev-projectmate.ai-no-te.io/docs/tracker/status)
+
 Put Project Mate (board, list, one item, dependency map, active sessions) inside your product. The views are hosted by us; you add one script,
 one callback and one server route. You get no UI source, and nothing to keep up to date.
 

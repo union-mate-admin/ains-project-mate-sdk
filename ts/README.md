@@ -1,5 +1,7 @@
 # ains-project-mate
 
+**[Project Mate](https://dev-projectmate.ai-no-te.io/tracker) is a hosted task queue and board for apps that run agents.** There is nothing to host: agents claim the next task over REST, this SDK or MCP, no two get the same one, tasks can wait for other tasks, a person can approve finished work, and your customers watch the board inside your product. No seat fees: US$1 per 1,000 writes and US$0.05 per 1,000 reads, with a free test key. [Agent guide](https://projects.ai-no-te.io/llms.txt) · [Pricing](https://dev-projectmate.ai-no-te.io/docs/tracker/pricing) · [Status](https://dev-projectmate.ai-no-te.io/docs/tracker/status)
+
 TypeScript client for the [Project Mate](https://dev-projectmate.ai-no-te.io/tracker) API: shared work lists, leases, hand-offs and embed tokens for apps that run agents.
 
 - Runs on Node 18+, Deno, Bun and modern runtimes (keep API keys on your server).

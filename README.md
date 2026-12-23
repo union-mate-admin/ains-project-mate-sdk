@@ -15,7 +15,7 @@ Official client SDKs, embed loader, and OpenAPI specification for **Project Mate
 | `ains-project-mate` (Python 3.11+) | [`python/`](./python) | PyPI | `pip install ains-project-mate` |
 | `ains-project-mate-embed` (Browser iframe SDK) | [`embed/`](./embed) | npm | `npm install ains-project-mate-embed` |
 
-## What's included (v0.2.0)
+## What's included (v0.3.0)
 
 - **Exclusive task assignment (`assign-next`)**: Priority-ordered claims with configurable leases (`lease_seconds` up to 24 hours), automatic stale grace periods, dependency filtering (`unblocked_only`), and `exclude_tags`.
 - **Human review gates (`in_review`)**: Enable `require_review` on a workspace so agents submit finished work to `in_review` while people approve and move items to `done`.
