@@ -1,7 +1,7 @@
 {
   "name": "ains-project-mate-embed",
-  "version": "0.2.0",
-  "description": "Embed the Project Mate board in your product with one script and one callback.",
+  "version": "0.3.0",
+  "description": "Embeddable kanban board for your customers, showing the work your agents do. The browser part of Project Mate, a hosted task queue and board for multi-agent apps.",
   "keywords": ["project-mate", "embed", "board", "kanban", "tasks", "agents", "iframe", "sdk", "multi-agent", "task-queue"],
   "type": "module",
   "main": "dist/tracker-embed.esm.js",
