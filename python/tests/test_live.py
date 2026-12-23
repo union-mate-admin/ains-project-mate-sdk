@@ -13,7 +13,9 @@ from concurrent.futures import ThreadPoolExecutor
 from ains_project_mate import ProjectMate, VersionConflictError
 
 KEY = os.environ.get("AINS_API_KEY", "")
-AGENTS, FIRST = 6, 12
+# A test key may make 20 calls a minute, so the run is sized to end within about two of those minutes: the calls that wait
+# are the limit at work, not a fault.
+AGENTS, FIRST = 6, 6
 
 
 @unittest.skipUnless(KEY, "no AINS_API_KEY")
@@ -33,14 +35,14 @@ class LiveTest(unittest.TestCase):
                 last = setup.create_item(project_id="LIVE", title="Finish", priority="urgent", linked_ids=first)["item"]["id"]
                 taken: list[tuple[str, str]] = []
                 done: set[str] = set()
-                deadline = time.monotonic() + 90
+                deadline = time.monotonic() + 170
 
                 def work(n: int) -> None:
                     with client(f"worker-{n}") as me:
                         while len(done) <= FIRST and time.monotonic() < deadline:
                             got = me.assign_next(filter={"project_id": "LIVE", "unblocked_only": True})
                             if not got:
-                                time.sleep(0.4)
+                                time.sleep(5)
                                 continue
                             item = got["item"]
                             taken.append((item["id"], f"worker-{n}"))

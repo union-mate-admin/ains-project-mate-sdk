@@ -6,9 +6,11 @@ import assert from "node:assert/strict";
 import { ProjectMate, VersionConflictError } from "../src/index.ts";
 
 const KEY = process.env.AINS_API_KEY ?? "";
-const AGENTS = 6, FIRST = 12;
+// A test key may make 20 calls a minute, so the run is sized to end within about two of those minutes: the calls that wait are
+// the limit at work, not a fault.
+const AGENTS = 6, FIRST = 6;
 
-test("real API: competing agents never hold the same item, and no item starts before what it waits for", { skip: !KEY && "no AINS_API_KEY", timeout: 120_000 }, async () => {
+test("real API: competing agents never hold the same item, and no item starts before what it waits for", { skip: !KEY && "no AINS_API_KEY", timeout: 240_000 }, async () => {
   assert.ok(KEY.startsWith("ainsb_test_"), "this test only runs with a test key (ainsb_test_...)");
   const run = `live-ts-${Date.now().toString(36)}`;
   const as = (actor: string) => new ProjectMate({ apiKey: KEY, baseUrl: process.env.AINS_BASE_URL, workspace: run, actor, actorKind: "agent", session: `${run}-${actor}`, maxRetries: 5 });
@@ -21,12 +23,12 @@ test("real API: competing agents never hold the same item, and no item starts be
     const last = (await setup.createItem({ project_id: "LIVE", title: "Finish", priority: "urgent", linked_ids: first })).item!.id;
 
     const taken: { id: string; by: string }[] = [], done = new Set<string>();
-    const deadline = Date.now() + 90_000;
+    const deadline = Date.now() + 170_000;
     await Promise.all(Array.from({ length: AGENTS }, async (_, n) => {
       const me = as(`worker-${n}`);
       while (done.size <= FIRST && Date.now() < deadline) {
         const got = await me.assignNext({ filter: { project_id: "LIVE", unblocked_only: true } });
-        if (!got?.item) { await new Promise((ok) => setTimeout(ok, 400)); continue; }
+        if (!got?.item) { await new Promise((ok) => setTimeout(ok, 5_000)); continue; }
         const { id, version } = got.item;
         taken.push({ id, by: `worker-${n}` });
         if (id === last) assert.deepEqual(first.filter((f) => !done.has(f)), [], "the last item was given out before what it waits for");
