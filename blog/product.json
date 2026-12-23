@@ -6,7 +6,7 @@
   "codeMode": "rest-http",
   "apiBase": "https://projects.ai-no-te.io",
   "apiKeyEnv": "AINS_API_KEY",
-  "site": "https://dev-brain.ai-no-te.io",
+  "site": "https://dev-projectmate.ai-no-te.io",
   "ctaPath": "/",
   "ctaQuery": "?product=project-mate",
   "requireLanguageGate": false,
