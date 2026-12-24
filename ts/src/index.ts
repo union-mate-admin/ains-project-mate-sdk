@@ -83,7 +83,8 @@ export interface RequestOptions extends ContextOptions {
 export interface ClientOptions extends ContextOptions {
   apiKey: string;
   baseUrl?: string;
-  /** Retries after the first try for network errors, 429, 5xx and 409 in_progress/busy. Default 2. */
+  /** Retries after the first try for network errors, 429, 5xx and 409 in_progress/busy. Default 2. A 429 whose
+   *  Retry-After is longer than all retries left could wait is thrown at once. */
   maxRetries?: number;
   /** Per-try timeout in ms. Default 30 000. */
   timeoutMs?: number;
@@ -529,6 +530,8 @@ export class ProjectMate {
       last = withKey(new Cls(msg, res.status, code, detail, data, reqId));
       last.retryAfterMs = retryAfter(res.headers.get("retry-after"), data?.retry_after);
       if (!retryable(last)) throw last;
+      // a limit that outlasts every retry left (a day's calls used up): say so now, not after minutes of waiting
+      if (res.status === 429 && (last.retryAfterMs ?? 0) > this.maxDelay * (this.maxRetries - attempt) + 1000) throw last;
     }
     throw last!;
   }

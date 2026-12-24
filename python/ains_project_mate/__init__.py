@@ -1142,6 +1142,9 @@ class ProjectMate:
             last.retry_after = _retry_after(resp.headers.get("retry-after"), data.get("retry_after") if data else None)
             if not _retryable(last):
                 raise last
+            # a limit that outlasts every retry left (a day's calls used up): say so now, not after minutes of waiting
+            if resp.status_code == 429 and (last.retry_after or 0) > self._max_delay * (self._retries - attempt) + 1:
+                raise last
 
         assert last is not None
         raise last

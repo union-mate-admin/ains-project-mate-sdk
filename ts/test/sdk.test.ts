@@ -295,6 +295,21 @@ test("full v1+v2 lifecycle over HTTP: items, ETag 304, assign-next, review, webh
   );
 });
 
+test("a 429 that outlasts the retries is thrown at once; one they can wait out is retried", async () => {
+  const run = async (after: string) => {
+    let calls = 0;
+    const waits: number[] = [];
+    const pm = new ProjectMate({
+      apiKey: "ainsb_test_mock", baseUrl: "https://projects.example", maxRetries: 2, sleep: async (ms: number) => { waits.push(ms); },
+      fetch: async () => { calls++; return new Response(JSON.stringify({ error: { code: "rate_limited", message: "Used up." } }), { status: 429, headers: { "content-type": "application/json", "retry-after": after } }); },
+    });
+    await assert.rejects(() => pm.listProjects(), (e: unknown) => e instanceof RateLimitError && e.retryAfterMs === Number(after) * 1000);
+    return { calls, waits };
+  };
+  assert.deepEqual(await run("36000"), { calls: 1, waits: [] });
+  assert.deepEqual(await run("61"), { calls: 3, waits: [60_000, 60_000] }); // the end of a minute's limit, rounded up
+});
+
 test("typed error classification and retries reusing identical Idempotency-Key", async () => {
   const seenKeys: string[] = [];
   let calls = 0;
