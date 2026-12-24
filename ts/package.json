@@ -1,6 +1,6 @@
 {
   "name": "ains-project-mate",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "TypeScript SDK for Project Mate, a hosted task queue and board for multi-agent apps: exclusive task claims with leases, dependencies, approvals, webhooks, MCP and an embeddable kanban board.",
   "type": "module",
   "main": "./dist/index.js",

@@ -47,23 +47,35 @@ with ProjectMate(
             print("Stale version; current is", err.current_version)
             raise
 
-    # Workspace settings, outbound signed webhooks, and scoped embed tokens
-    pm.set_settings(require_review=True)
-    wh = pm.create_webhook(
-        url="https://hooks.example.com/project-mate",
+    # Conditional polling: free when nothing changed
+    poll1 = pm.list_items(project_id="APP")
+    poll2 = pm.list_items(project_id="APP", if_none_match=poll1["etag"])
+    print("Changed?", poll2["modified"])
+```
+
+It needs a key: create a free test key at <https://dev-projectmate.ai-no-te.io>.
+
+## Review, webhooks and embedded boards
+
+```python
+with ProjectMate(api_key=os.environ["AINS_API_KEY"], workspace="acme", actor="alice@acme.example", actor_kind="person") as board:
+    # A person approves items in `in_review` before they are `done`
+    board.set_settings(require_review=True)
+
+    # Up to 5 webhooks in a workspace; the `secret` is returned once
+    webhook = board.create_webhook(
+        url="https://hooks.acme.example/project-mate",
         events=["item.status_changed", "item.stale", "comment.created"],
     )["webhook"]
-    embed = pm.mint_embed_token(
-        origin="https://app.example.com",
-        actor="alice@example.com",
+
+    # First add the origin to this key's allowed origins in the console: any other is refused with `origin_not_allowed`
+    embed = board.mint_embed_token(
+        origin="https://app.acme.example",
+        actor="alice@acme.example",
         actor_kind="person",
         project_ids=["APP"],
         scopes=["items:create", "items:status", "comments:create"],
     )
-
-    poll1 = pm.list_items(project_id="APP")
-    poll2 = pm.list_items(project_id="APP", if_none_match=poll1["etag"])
-    print("Changed?", poll2["modified"])
 ```
 
 ## Check a webhook delivery
