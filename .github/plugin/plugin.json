@@ -1,6 +1,6 @@
 {
   "name": "project-mate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A shared work list for several agents and people: take the next item, hold it while you work, hand off with a note.",
   "author": {
     "name": "AINS",
@@ -16,7 +16,7 @@
     "mcp"
   ],
   "homepage": "https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart?ref=copilot-plugin",
-  "skills": "skills/",
+  "skills": "plugins/copilot/skills/",
   "mcpServers": {
     "project-mate": {
       "type": "http",
