@@ -1,0 +1,47 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.union-mate/project-mate",
+  "title": "Project Mate",
+  "description": "A shared work list for several agents: take the next item, hand off, and embed the board.",
+  "version": "1.0.0",
+  "websiteUrl": "https://dev-projectmate.ai-no-te.io/tracker",
+  "repository": {
+    "url": "https://github.com/union-mate/ains-project-mate-sdk",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://projects.ai-no-te.io/tracker/v1/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Your Project Mate key. A test key is free, needs no card and is never charged: https://dev-projectmate.ai-no-te.io",
+          "value": "Bearer {api_key}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "api_key": {
+              "description": "A key that starts with ainsb_test_ (free sandbox) or ainsb_live_",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        },
+        {
+          "name": "AINS-Actor",
+          "description": "This agent's id on the board, for example coding-agent. It goes into each item's history."
+        },
+        {
+          "name": "AINS-Session",
+          "description": "This run's id. Ending the session frees the items it holds."
+        },
+        {
+          "name": "AINS-Workspace",
+          "description": "Which board to use, for example one for each customer.",
+          "default": "default"
+        }
+      ]
+    }
+  ]
+}
