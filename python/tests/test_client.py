@@ -230,6 +230,27 @@ class ProjectMateTest(unittest.TestCase):
         self.assertEqual(pm.openapi()["info"]["title"], "Project Mate")
         self.assertTrue(pm.delete_workspace()["deleted"])
 
+    def test_a_429_that_outlasts_the_retries_is_raised_at_once(self) -> None:
+        for after, want_calls, want_waits in (("36000", 1, []), ("61", 3, [60.0, 60.0])):
+            calls: list[int] = []
+            waits: list[float] = []
+
+            def handler(request: httpx2.Request, after: str = after, calls: list[int] = calls) -> httpx2.Response:
+                calls.append(1)
+                return httpx2.Response(429, headers={"retry-after": after}, json={"error": {"code": "rate_limited", "message": "Used up."}})
+
+            pm = ProjectMate(
+                "ainsb_test_mock",
+                base_url="https://projects.example",
+                client=httpx2.Client(base_url="https://projects.example", transport=httpx2.MockTransport(handler)),
+                sleep=waits.append,
+                max_retries=2,
+            )
+            with self.assertRaises(RateLimitError) as ctx:
+                pm.list_projects()
+            self.assertEqual(ctx.exception.retry_after, float(after))
+            self.assertEqual((len(calls), waits), (want_calls, want_waits))
+
     def test_retries_errors_and_bare_client_prefix(self) -> None:
         seen_keys: list[str] = []
         calls = 0

@@ -45,7 +45,7 @@ __all__ = [
     "verify_webhook",
     "DEFAULT_BASE_URL",
 ]
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 ActorKind = Literal["agent", "person"]
 DEFAULT_BASE_URL = "https://projects.ai-no-te.io"
@@ -1141,6 +1141,9 @@ class ProjectMate:
             last = with_key(cls(msg, resp.status_code, code, detail, data, req_id))
             last.retry_after = _retry_after(resp.headers.get("retry-after"), data.get("retry_after") if data else None)
             if not _retryable(last):
+                raise last
+            # a limit that outlasts every retry left (a day's calls used up): say so now, not after minutes of waiting
+            if resp.status_code == 429 and (last.retry_after or 0) > self._max_delay * (self._retries - attempt) + 1:
                 raise last
 
         assert last is not None
