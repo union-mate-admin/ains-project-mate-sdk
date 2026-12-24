@@ -1,0 +1,31 @@
+{
+  "name": "project-mate",
+  "version": "0.1.0",
+  "description": "A shared work list for several agents and people: take the next item, hold it while you work, hand off with a note.",
+  "author": {
+    "name": "AINS",
+    "url": "https://dev-projectmate.ai-no-te.io/tracker"
+  },
+  "repository": "https://github.com/union-mate/ains-project-mate-sdk",
+  "license": "MIT",
+  "keywords": [
+    "project-management",
+    "task-board",
+    "work-list",
+    "multi-agent",
+    "mcp"
+  ],
+  "homepage": "https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart?ref=copilot-plugin",
+  "skills": "skills/",
+  "mcpServers": {
+    "project-mate": {
+      "type": "http",
+      "url": "https://projects.ai-no-te.io/tracker/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PROJECT_MATE_API_KEY}",
+        "AINS-Actor": "${PROJECT_MATE_ACTOR:-copilot}",
+        "AINS-Workspace": "${PROJECT_MATE_WORKSPACE:-default}"
+      }
+    }
+  }
+}

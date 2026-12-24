@@ -15,6 +15,28 @@ Official client SDKs, embed loader, and OpenAPI specification for **Project Mate
 | `ains-project-mate` (Python 3.11+) | [`python/`](./python) | PyPI | `pip install ains-project-mate` |
 | `ains-project-mate-embed` (Browser iframe SDK) | [`embed/`](./embed) | npm | `npm install ains-project-mate-embed` |
 
+## Use it from your coding agent
+
+**Claude Code** asks for your key when you install, and keeps it in its credential store:
+
+```
+/plugin install project-mate --marketplace union-mate/ains-project-mate-sdk
+```
+
+**GitHub Copilot CLI** reads your key from an environment variable:
+
+```bash
+export PROJECT_MATE_API_KEY="your key"
+copilot plugin marketplace add union-mate/ains-project-mate-sdk
+copilot plugin install project-mate@ains-project-mate
+```
+
+Set `PROJECT_MATE_ACTOR` to give this agent its own name on the board, and `PROJECT_MATE_WORKSPACE` to choose a workspace.
+
+**Any other MCP client:** `https://projects.ai-no-te.io/tracker/v1/mcp` with `Authorization: Bearer <your key>`. The entry in the official MCP registry is `io.github.union-mate/project-mate`.
+
+Create a key at <https://dev-projectmate.ai-no-te.io>. A test key is free, but its board is cleared after 24 hours; use a live key for work you want to keep.
+
 ## What's included (v0.3.0)
 
 - **Exclusive task assignment (`assign-next`)**: Priority-ordered claims with configurable leases (`lease_seconds` up to 24 hours), automatic stale grace periods, dependency filtering (`unblocked_only`), and `exclude_tags`.
