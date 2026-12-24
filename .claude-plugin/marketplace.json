@@ -1,0 +1,16 @@
+{
+  "name": "ains-project-mate",
+  "description": "Project Mate for coding agents",
+  "owner": {
+    "name": "AINS",
+    "url": "https://dev-projectmate.ai-no-te.io/tracker"
+  },
+  "plugins": [
+    {
+      "name": "project-mate",
+      "source": "./",
+      "description": "A shared work list for several agents and people: take the next item, hold it while you work, hand off with a note.",
+      "category": "productivity"
+    }
+  ]
+}
