@@ -28,7 +28,7 @@ async function call(method, path, { body, raw, headers = {}, key = KEY, workspac
     return { status: res.status, text, json, headers: res.headers };
   }
 }
-const clear = (workspace) => call("DELETE", "/workspace", { workspace });
+const clear = async (workspace) => { const r = await call("DELETE", "/workspace", { workspace }); check(r.status < 300, `${workspace}: deleted`, `${r.status} ${hide(r.text).slice(0, 200)}`); };
 
 /** The shell blocks of a docs page, run in order in one shell. curl is wrapped: it adds the workspace, waits out the test key's
  *  rate and notes each answer; the command itself runs as the page has it. */

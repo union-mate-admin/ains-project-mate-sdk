@@ -64,6 +64,8 @@ if (poll1.modified && poll1.etag) {
 }
 ```
 
+It needs a key: create a free test key at <https://dev-projectmate.ai-no-te.io>.
+
 ## Scoped clients, review gates, webhooks, and scoped embeds
 
 Reuse one API key across multiple workspaces or actors with `withContext`, configure human review gates (`require_review`), manage signed outbound HTTPS webhooks (`X-ProjectMate-Signature: t=<unix>,v1=<hex>`), and mint project/scope-restricted embed tokens:
@@ -80,7 +82,8 @@ const { webhook } = await teamBoard.createWebhook({
   events: ["item.status_changed", "item.stale", "comment.created"],
 });
 
-// Mint a project- and capability-scoped embed token (valid scopes omit reads, which are always allowed)
+// Mint a project- and capability-scoped embed token (valid scopes omit reads, which are always allowed). First add the origin
+// to this key's allowed origins in the console: any other is refused with `origin_not_allowed`
 const { token, embed_url } = await teamBoard.mintEmbedToken({
   origin: "https://app.acme.example",
   actor: "alice@acme.example",
