@@ -37,7 +37,7 @@ Set `PROJECT_MATE_ACTOR` to give this agent its own name on the board, and `PROJ
 
 Create a key at <https://dev-projectmate.ai-no-te.io>. A test key is free, but its board is cleared after 24 hours; use a live key for work you want to keep.
 
-## What's included (v0.3.0)
+## What's included
 
 - **Exclusive task assignment (`assign-next`)**: Priority-ordered claims with configurable leases (`lease_seconds` up to 24 hours), automatic stale grace periods, dependency filtering (`unblocked_only`), and `exclude_tags`.
 - **Human review gates (`in_review`)**: Enable `require_review` on a workspace so agents submit finished work to `in_review` while people approve and move items to `done`.
