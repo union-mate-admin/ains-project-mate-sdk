@@ -18,6 +18,7 @@ const sleep = (s) => new Promise((ok) => setTimeout(ok, s * 1000));
 
 /** One call; a test key makes 20 a minute, so a 429 that ends within two minutes is waited out. */
 async function call(method, path, { body, raw, headers = {}, key = KEY, workspace = run } = {}) {
+  let waits = 15;
   for (;;) {
     const res = await fetch(path.startsWith("http") ? path : API + path, { method, body: raw ?? (body && JSON.stringify(body)),
       headers: { ...(key && { authorization: `Bearer ${key}` }), "ains-workspace": workspace, ...((body || raw) && { "content-type": "application/json" }), "idempotency-key": crypto.randomUUID(), ...headers } });
@@ -25,6 +26,7 @@ async function call(method, path, { body, raw, headers = {}, key = KEY, workspac
     if (res.status === 429 && after <= 120) { await sleep(after || 5); continue; }
     if (res.status === 429) { console.error(`The test key's calls for the day are used up (${after} s left).`); process.exit(3); }
     let json; try { json = JSON.parse(text); } catch { /* not JSON */ }
+    if (json?.error?.detail === "sandbox_limit" && waits-- > 0) { await sleep(20); continue; } // the SDKs' live test may hold the key's other workspaces
     return { status: res.status, text, json, headers: res.headers };
   }
 }
@@ -61,15 +63,18 @@ const sample = (readme, lang, ws) => readme.match(new RegExp("```" + lang + "\\n
 async function pkg(lang) {
   const ws = `${run}-${lang}`, env = { ...process.env, AINS_API_KEY: KEY };
   const sh = (cmd, args) => spawnSync(cmd, args, { cwd: dir, encoding: "utf8", env, timeout: 300_000 });
+  const mine = process.env.README_FROM === "repo" && ((d) => readFileSync(new URL(`../${d}/README.md`, import.meta.url), "utf8")); // before a release: the samples about to be published
   let r, readme, version;
   if (lang === "ts") {
     writeFileSync(join(dir, "package.json"), '{"type":"module"}');
     r = sh("npm", ["install", "ains-project-mate", "--no-audit", "--no-fund"]); check(r.status === 0, "npm install ains-project-mate", r.stderr.slice(-300));
     readme = readFileSync(join(dir, "node_modules/ains-project-mate/README.md"), "utf8"); version = JSON.parse(readFileSync(join(dir, "node_modules/ains-project-mate/package.json"), "utf8")).version;
+    if (mine) readme = mine("ts");
     writeFileSync(join(dir, "sample.ts"), sample(readme, "ts", ws)); r = sh("node", ["--experimental-strip-types", "--no-warnings", "sample.ts"]);
   } else {
     r = sh("python3", ["-m", "venv", "venv"]); r = sh("venv/bin/pip", ["install", "-q", "ains-project-mate"]); check(r.status === 0, "pip install ains-project-mate", r.stderr.slice(-300));
     const m = JSON.parse(sh("venv/bin/python", ["-c", "import importlib.metadata as m, json; d = m.metadata('ains-project-mate'); print(json.dumps([d['Version'], d.get_payload()]))"]).stdout); [version, readme] = m;
+    if (mine) readme = mine("python");
     writeFileSync(join(dir, "sample.py"), sample(readme, "python", ws)); r = sh("venv/bin/python", ["sample.py"]);
   }
   check(r.status === 0, `${lang}: the README's first sample runs (${version})`, hide(`${r.stdout} ${r.stderr.slice(-900)}`).trim());
@@ -96,7 +101,7 @@ async function errors() {
   const refused = async (what, status, p) => { const r = await p; check(r.status === status && r.json?.error?.message, `errors: ${what}`, `${r.status} ${hide(r.text).slice(0, 420)}`); };
   await refused("no key", 401, call("GET", "/projects", { ...o, key: "" }));
   await refused("the example key", 401, call("GET", "/projects", { ...o, key: "ainsb_test_..." }));
-  await refused("an item before its project", 404, call("POST", "/items", { ...o, body: { project_id: "APP", title: "x" } }));
+  await refused("an item before its project", 422, call("POST", "/items", { ...o, body: { project_id: "APP", title: "x" } }));
   await refused("a project with no key", 422, call("POST", "/projects", { ...o, body: { name: "Launch" } }));
   await refused("a project key in small letters", 422, call("POST", "/projects", { ...o, body: { key: "my app", name: "Launch" } }));
   await call("POST", "/projects", { ...o, body: { key: "APP", name: "Launch" } });

@@ -7,7 +7,7 @@ on:
     - cron: "20 19 * * 1"
   workflow_dispatch:
   pull_request:
-    paths: ["scripts/new-customer.mjs", ".github/workflows/new-customer.yml"]
+    paths: ["scripts/new-customer.mjs", ".github/workflows/new-customer.yml", "ts/README.md", "python/README.md"]
 
 permissions:
   contents: read
@@ -35,3 +35,4 @@ jobs:
       - run: node scripts/new-customer.mjs
         env:
           AINS_API_KEY: ${{ secrets.AINS_TEST_API_KEY }}
+          README_FROM: ${{ github.event_name == 'pull_request' && 'repo' || 'published' }}
