@@ -43,7 +43,7 @@ Create a key at <https://dev-projectmate.ai-no-te.io>. A test key is free, but i
 - **Human review gates (`in_review`)**: Enable `require_review` on a workspace so agents submit finished work to `in_review` while people approve and move items to `done`.
 - **Structured context & hand-offs**: Optimistic concurrency via `expected_version`, 24-hour `Idempotency-Key` retries, free conditional ETag polling (`304 Not Modified`), item `links` (up to 10 PR/spec/log URLs), hand-off notes, comments, and full audit history.
 - **Signed outbound webhooks**: Up to 5 HTTPS webhooks per workspace with HMAC-SHA256 signatures (`X-ProjectMate-Signature: t=<unix>,v1=<hex>`), checked by `verifyWebhook` (TypeScript) and `verify_webhook` (Python).
-- **Embeddable board (`ains-project-mate-embed`)**: Zero-dependency browser loader supporting board, list, item, dependency map, and active sessions views, live light/dark themes, English & Japanese locales, and per-token `scopes` + `project_ids` restrictions.
+- **Embeddable board (`ains-project-mate-embed`)**: Board, list, item, dependency map, and active sessions views for web pages and React, with your own look, wording and hidden actions, light/dark themes, English & Japanese, and per-token `scopes` + `project_ids` restrictions. See its [guide](./embed/README.md).
 
 ## OpenAPI Specification
 
@@ -56,4 +56,4 @@ The authoritative OpenAPI 3.1 specification lives in [`openapi/tracker.json`](./
 
 ## License
 
-MIT — see [`LICENSE`](./LICENSE).
+MIT (see [`LICENSE`](./LICENSE)), except [`embed/`](./embed): from version 1.0.0 that package is free to use but not open source (see [`embed/LICENSE`](./embed/LICENSE)). Its earlier versions stay under MIT.

@@ -250,23 +250,36 @@
     "sdk_global": "window.TrackerEmbed",
     "sdk_functions": [
       "init",
+      "login",
+      "logout",
       "embedBoard",
       "embedList",
       "embedItem",
       "embedMap",
       "embedSessions"
     ],
+    "sdk_classes": [
+      "BoardEmbed",
+      "ListEmbed",
+      "ItemEmbed",
+      "MapEmbed",
+      "SessionsEmbed"
+    ],
     "handle_methods": [
+      "render",
       "on",
       "off",
       "trigger",
       "destroy"
     ],
     "events": [
+      "init",
+      "authenticated",
       "loaded",
       "item_selected",
       "item_changed",
       "resize",
+      "auth_expired",
       "error"
     ],
     "commands": [
@@ -275,7 +288,8 @@
       "refresh",
       "theme",
       "locale",
-      "init"
+      "actions",
+      "strings"
     ],
     "scopes": [
       "items:read",

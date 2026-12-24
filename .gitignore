@@ -1,6 +1,7 @@
 .DS_Store
 node_modules/
 dist/
+!embed/dist/
 build/
 *.egg-info/
 __pycache__/

@@ -1,21 +1,29 @@
-MIT License
+Project Mate Embed SDK License
 
-Copyright (c) 2026 Union-Mate
+Copyright (c) 2026 Union-Mate. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license covers version 1.0.0 and later of the package
+"ains-project-mate-embed" (the "SDK"). Versions before 1.0.0 were released
+under the MIT License and stay under it.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do. Free of charge, you may install the SDK, include it
+   unchanged in your own websites and applications (including ones you charge
+   for), bundle or minify it together with your own code, and deliver it to
+   your users as part of them, in order to show boards served by the Project
+   Mate service.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. What you may not do. You may not (a) modify the SDK or make other works
+   from it, (b) decompile or reverse engineer it, except where the law allows
+   this whatever a license says, (c) publish, sell or pass on the SDK on its
+   own, or (d) use it to build or run a service that competes with Project
+   Mate.
+
+3. The service. Use of the Project Mate service itself is under its own terms.
+
+4. End. This license ends if you break it. When it ends, stop using the SDK
+   and remove it from your products.
+
+THE SDK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+AND NONINFRINGEMENT. TO THE EXTENT THE LAW ALLOWS, UNION-MATE IS NOT LIABLE FOR
+ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SDK OR ITS USE.
