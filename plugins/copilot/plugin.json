@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "project-mate",
+  "version": "0.1.1",
+  "description": "A shared work list for several agents and people: take the next item, hold it while you work, hand off with a note.",
+  "author": {
+    "name": "AINS",
+    "url": "https://dev-projectmate.ai-no-te.io/tracker"
+  },
+  "repository": "https://github.com/union-mate/ains-project-mate-sdk",
+  "license": "MIT",
+  "keywords": [
+    "project-management",
+    "task-board",
+    "work-list",
+    "multi-agent",
+    "mcp"
+  ],
+  "homepage": "https://dev-projectmate.ai-no-te.io/docs/tracker/quickstart?ref=copilot-plugin"
+}
