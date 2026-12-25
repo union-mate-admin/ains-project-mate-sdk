@@ -57,6 +57,19 @@ class ProjectMateTest(unittest.TestCase):
         )
         self.assertEqual(it.updated_by, "alice@example.com")
 
+    def test_id_that_cannot_be_a_header_is_refused_by_name(self) -> None:
+        sent: list[Any] = []
+
+        def handler(req: httpx2.Request) -> httpx2.Response:
+            sent.append(req)
+            return httpx2.Response(200, json={})
+
+        client = httpx2.Client(transport=httpx2.MockTransport(handler))
+        for name, value in (("actor", "山田"), ("workspace", "é"), ("session", "a b")):
+            with self.assertRaisesRegex(ValueError, f"^{name} can only have"):
+                ProjectMate("k", client=client, **{name: value}).list_projects()
+        self.assertEqual(sent, [])
+
     def test_full_v1_v2_lifecycle(self) -> None:
         etag = '"v1"'
         recorded: list[tuple[str, str, dict[str, Any]]] = []
