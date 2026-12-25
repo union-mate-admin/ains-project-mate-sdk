@@ -45,7 +45,7 @@ __all__ = [
     "verify_webhook",
     "DEFAULT_BASE_URL",
 ]
-__version__ = "0.3.2"
+__version__ = "0.3.3"
 
 ActorKind = Literal["agent", "person"]
 DEFAULT_BASE_URL = "https://projects.ai-no-te.io"
