@@ -21,13 +21,17 @@ They create a key at <https://dev-projectmate.ai-no-te.io?ref=copilot-plugin>.
 
 ## Start of a run
 
-1. `project_list`: find the project for this repository. If there is none, ask before you create one with `project_create`.
-2. `my_items`: items already held under your name. Another run may share your name, so continue one only if the user or its hand-off note says it is yours to continue.
-3. Asked for one certain item? `item_get`, then `assign`. Otherwise `assign_next` with `project_id` and `unblocked_only: true`. `assigned: false` means nothing is free: say so, and do not poll.
+1. Choose a short name for this chat, such as `fix-login-3f2a`, and send it as `session` with every call. Chats that share your sign-in share your name on the board, and the session is what tells them apart.
+2. `project_list`: find the project for this repository. If there is none, ask before you create one with `project_create`. Its description says where the work lives; keep it right with `project_update`.
+3. `my_items`: what this chat holds and what others gave you. Items under `held_by_other_chats` belong to another chat: leave them alone.
+4. Asked for one certain item? `item_get`, then `assign`. Otherwise `assign_next` with `project_id`; it skips items that wait for others. `assigned: false` means nothing is free: say so, and do not poll.
 
 ## While you work
 
-- Taking an item does not change its status. Set `in_progress` with `item_update`.
+- Taking an item moves it from `backlog` to `in_progress`. Letting it go unfinished moves it back.
+- Several items to add? `items_create` makes up to 20 in one call, and one can depend on another. If it answers `complete: false`, its message says whether to send the same call again or to correct an item first.
+- To give work to a person, find their id with `people_list`. Someone who has never opened the board is not in it.
+- When you tell the user about an item or a project, give them its `url`.
 - `item_update` needs `expected_version` from the item you last read. On `version_conflict`, read the item again, merge, and send once more.
 - You hold an item for 15 minutes unless you ask for longer (`lease_seconds`, up to 86400). Every change you make to it starts the time again. In a long quiet step, call `renew`.
 - On `conflict` with detail `assigned`, someone else holds the item. Leave it, comment if useful, and take another. Use `takeover` only when the user asks for it.

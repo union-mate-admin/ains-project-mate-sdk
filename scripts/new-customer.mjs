@@ -88,10 +88,26 @@ async function mcp() {
   check(init?.result?.serverInfo, "mcp: initialize", JSON.stringify(init?.result ?? init).slice(0, 700));
   const tools = (await rpc("tools/list"))?.result?.tools ?? []; check(tools.length > 0, "mcp: tools", tools.map((t) => t.name).join(" "));
   const tool = async (name, args, fine = true) => { const r = (await rpc("tools/call", { name, arguments: args })); check(fine ? r?.result && !r.result.isError : r?.result?.isError || r?.error, `mcp: ${name}${fine ? "" : " is refused"}`, hide(JSON.stringify(r?.result?.content ?? r?.error ?? r)).slice(0, 420)); return r?.result; };
+  const plans = JSON.stringify(await tool("plans_and_prices", {})); check(plans.includes("$99 a month"), "mcp: plans_and_prices names the App price");
   await tool("project_list", {}); await tool("assign_next", { project_id: "APP" }, false);
   await tool("project_create", { key: "APP", name: "Launch" }); await tool("item_create", { project_id: "APP", title: "Write onboarding guide" });
   await tool("assign_next", { project_id: "APP", unblocked_only: true }); await tool("item_update", { id: "APP-1", status: "in_progress" }, false);
+  // a second chat under the same name: it is told apart, and what the first one holds is not its to take
+  await tool("who_am_i", { session: "run-2" }); await tool("assign", { id: "APP-1", session: "run-2" }, false);
   await tool("my_items", {});
+  // holder and status stay in step, and an item that waits for another is not handed out
+  const has = (r, w) => (r?.content?.[0]?.text ?? "").includes(w);
+  check(has(await tool("item_get", { id: "APP-1" }), '"status":"in_progress"'), "mcp: a taken item shows in progress");
+  await tool("release", { id: "APP-1" }); check(has(await tool("item_get", { id: "APP-1" }), '"status":"backlog"'), "mcp: a released item is backlog again");
+  await tool("item_create", { project_id: "APP", title: "Choose the wording", status: "waiting" });
+  await tool("item_create", { project_id: "APP", title: "Publish the wording", priority: "urgent", linked_ids: ["APP-2"] });
+  check(has(await tool("assign_next", { project_id: "APP" }), '"id":"APP-1"'), "mcp: assign_next passes over an urgent item that is blocked");
+  // several items in one call, a repeat that makes nothing twice, who is here, and a project that says what it is for
+  const several = { project_id: "APP", request_id: "plan-1", items: [{ title: "Draft", ref: "draft" }, { title: "Send", linked_refs: ["draft"] }] };
+  check(has(await tool("items_create", several), '"linked_ids":["APP-4"]'), "mcp: items_create links an item to an earlier one");
+  await tool("items_create", several); check(!has(await tool("item_list", { project_id: "APP" }), '"id":"APP-6"'), "mcp: the same items_create again makes nothing twice");
+  check(has(await tool("people_list", {}), "coding-agent"), "mcp: people_list names who works here");
+  await tool("project_update", { key: "APP", description: "The launch, start to end" }); check(has(await tool("project_list", {}), "The launch, start to end"), "mcp: a project keeps its description");
   await clear(ws);
 }
 
