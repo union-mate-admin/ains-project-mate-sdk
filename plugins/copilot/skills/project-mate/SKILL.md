@@ -29,7 +29,7 @@ They create a key at <https://dev-projectmate.ai-no-te.io?ref=copilot-plugin>.
 ## While you work
 
 - Taking an item moves it from `backlog` to `in_progress`. Letting it go unfinished moves it back.
-- Several items to add? `items_create` makes up to 20 in one call, and one can depend on another. If it answers `complete: false`, send the same call again.
+- Several items to add? `items_create` makes up to 20 in one call, and one can depend on another. If it answers `complete: false`, its message says whether to send the same call again or to correct an item first.
 - To give work to a person, find their id with `people_list`. Someone who has never opened the board is not in it.
 - When you tell the user about an item or a project, give them its `url`.
 - `item_update` needs `expected_version` from the item you last read. On `version_conflict`, read the item again, merge, and send once more.

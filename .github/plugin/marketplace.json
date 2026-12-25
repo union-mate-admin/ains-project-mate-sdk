@@ -13,7 +13,7 @@
       "source": "./",
       "description": "A shared work list for several agents and people: take the next item, hold it while you work, hand off with a note.",
       "category": "productivity",
-      "version": "0.1.2"
+      "version": "0.1.3"
     }
   ]
 }
