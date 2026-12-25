@@ -1,6 +1,6 @@
 ---
 name: project-mate
-description: Tracks work on a shared Project Mate board that several agents and people use at once. Use when asked to track, plan, pick up, hand off or report on project work, to create or update items on the board, or to take the next task without two agents doing the same one.
+description: Tracks work on a shared Project Mate board that several agents and people use at once. Use when asked to track, plan, pick up, hand off or report on project work, to create or update items on the board, to take the next task without two agents doing the same one, or to show the board inside an app or web page.
 ---
 
 # Work from a Project Mate board
@@ -25,6 +25,24 @@ The tools come from the `project-mate` MCP server. Boards hold projects (a short
 
 - Finished: set `in_review` if a person should check the work, or `done` if not. `review_required` means the board wants a person's approval: use `in_review`.
 - Not finished: `release` with a `handoff_note` that says where you got to and what is left.
+
+## Show the board inside the user's app
+
+When asked to put the board in an app or a web page, read <https://dev-projectmate.ai-no-te.io/docs/tracker/embed.md> first, then build two things: a server route that mints a token, and a page that shows the board with the `ains-project-mate-embed` package, or the script tag in that page if the app has no bundler. If the tools above are missing you can still do this: that page shows how to add an item over the REST API.
+
+Three steps only a person can do. Ask for them together, before you test:
+
+1. Create a key at <https://dev-projectmate.ai-no-te.io/keys/> (a test key is free and can embed on every plan; a live key needs the App plan, which the account's owner chooses in the console). The app's server needs a key even when you reached these tools without seeing one.
+2. Set it as `AINS_API_KEY` where the app's server runs, not in the chat or in a file in the repository.
+3. At <https://dev-projectmate.ai-no-te.io/origins/>, add the page's origin to that key, such as `http://localhost:3000` (local addresses only with a test key; `localhost` and `127.0.0.1` are two different origins).
+
+Things that go wrong:
+
+- `https://projects.ai-no-te.io` is both the API's address and the SDK's `host`.
+- Send the same `AINS-Workspace` that the agents write to. A wrong name is not an error: the board opens empty.
+- A token without `read_only` or `scopes` lets the viewer change and delete everything. Start with `read_only: true` unless the user wants more.
+- The mint route needs the app's own sign-in check, and chooses `actor` and the workspace itself, never from the request.
+- Give the board's element a height.
 
 ## Costs and keys
 
