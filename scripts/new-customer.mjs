@@ -88,6 +88,7 @@ async function mcp() {
   check(init?.result?.serverInfo, "mcp: initialize", JSON.stringify(init?.result ?? init).slice(0, 700));
   const tools = (await rpc("tools/list"))?.result?.tools ?? []; check(tools.length > 0, "mcp: tools", tools.map((t) => t.name).join(" "));
   const tool = async (name, args, fine = true) => { const r = (await rpc("tools/call", { name, arguments: args })); check(fine ? r?.result && !r.result.isError : r?.result?.isError || r?.error, `mcp: ${name}${fine ? "" : " is refused"}`, hide(JSON.stringify(r?.result?.content ?? r?.error ?? r)).slice(0, 420)); return r?.result; };
+  const plans = JSON.stringify(await tool("plans_and_prices", {})); check(plans.includes("$99 a month"), "mcp: plans_and_prices names the App price");
   await tool("project_list", {}); await tool("assign_next", { project_id: "APP" }, false);
   await tool("project_create", { key: "APP", name: "Launch" }); await tool("item_create", { project_id: "APP", title: "Write onboarding guide" });
   await tool("assign_next", { project_id: "APP", unblocked_only: true }); await tool("item_update", { id: "APP-1", status: "in_progress" }, false);
