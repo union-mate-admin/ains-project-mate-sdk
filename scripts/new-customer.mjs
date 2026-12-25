@@ -95,6 +95,13 @@ async function mcp() {
   // a second chat under the same name: it is told apart, and what the first one holds is not its to take
   await tool("who_am_i", { session: "run-2" }); await tool("assign", { id: "APP-1", session: "run-2" }, false);
   await tool("my_items", {});
+  // holder and status stay in step, and an item that waits for another is not handed out
+  const has = (r, w) => (r?.content?.[0]?.text ?? "").includes(w);
+  check(has(await tool("item_get", { id: "APP-1" }), '"status":"in_progress"'), "mcp: a taken item shows in progress");
+  await tool("release", { id: "APP-1" }); check(has(await tool("item_get", { id: "APP-1" }), '"status":"backlog"'), "mcp: a released item is backlog again");
+  await tool("item_create", { project_id: "APP", title: "Choose the wording", status: "waiting" });
+  await tool("item_create", { project_id: "APP", title: "Publish the wording", priority: "urgent", linked_ids: ["APP-2"] });
+  check(has(await tool("assign_next", { project_id: "APP" }), '"id":"APP-1"'), "mcp: assign_next passes over an urgent item that is blocked");
   await clear(ws);
 }
 
