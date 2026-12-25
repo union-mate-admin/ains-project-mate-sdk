@@ -40,7 +40,7 @@ with ProjectMate(
             pm.update_item(
                 taken["item"]["id"],
                 expected_version=taken["item"]["version"],
-                status="in_review",  # releases the lease when require_review is enabled (or use "done")
+                status="in_review",  # ready for review; this ends your hold (so does "done")
                 links=[{"label": "PR #42", "url": "https://github.com/example/app/pull/42"}],
             )
         except VersionConflictError as err:
