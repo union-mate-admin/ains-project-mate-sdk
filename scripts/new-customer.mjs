@@ -102,6 +102,12 @@ async function mcp() {
   await tool("item_create", { project_id: "APP", title: "Choose the wording", status: "waiting" });
   await tool("item_create", { project_id: "APP", title: "Publish the wording", priority: "urgent", linked_ids: ["APP-2"] });
   check(has(await tool("assign_next", { project_id: "APP" }), '"id":"APP-1"'), "mcp: assign_next passes over an urgent item that is blocked");
+  // several items in one call, a repeat that makes nothing twice, who is here, and a project that says what it is for
+  const several = { project_id: "APP", request_id: "plan-1", items: [{ title: "Draft", ref: "draft" }, { title: "Send", linked_refs: ["draft"] }] };
+  check(has(await tool("items_create", several), '"linked_ids":["APP-4"]'), "mcp: items_create links an item to an earlier one");
+  await tool("items_create", several); check(!has(await tool("item_list", { project_id: "APP" }), '"id":"APP-6"'), "mcp: the same items_create again makes nothing twice");
+  check(has(await tool("people_list", {}), "coding-agent"), "mcp: people_list names who works here");
+  await tool("project_update", { key: "APP", description: "The launch, start to end" }); check(has(await tool("project_list", {}), "The launch, start to end"), "mcp: a project keeps its description");
   await clear(ws);
 }
 
