@@ -75,6 +75,15 @@ test("defaults, secret non-exposure, constructor validation, and path segment sa
   }
 });
 
+test("an id that cannot be sent as a header is refused at once, by name, and nothing is sent", async () => {
+  let sent = 0;
+  const pm = new ProjectMate({ apiKey: "k", fetch: async () => { sent++; return new Response("{}"); }, sleep: async () => { throw new Error("retried"); } });
+  for (const [name, ctx] of [["actor", { actor: "山田" }], ["workspace", { workspace: "é" }], ["session", { session: "a b" }]] as const) {
+    await assert.rejects(pm.listProjects(undefined, ctx), (e: Error) => e instanceof RangeError && e.message.startsWith(`${name} can only have`));
+  }
+  assert.equal(sent, 0);
+});
+
 test("full v1+v2 lifecycle over HTTP: items, ETag 304, assign-next, review, webhooks, embed tokens", async () => {
   let etag = '"v1"';
   await withMockServer(

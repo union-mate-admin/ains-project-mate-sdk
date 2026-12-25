@@ -1066,6 +1066,12 @@ class ProjectMate:
             act = act if act is not None else self._actor
             kind = kind if kind is not None else self._actor_kind
             sess = sess if sess is not None else self._session
+            for name, value in (("workspace", ws), ("actor", act), ("session", sess)):
+                if value and re.search(r"[^\x21-\x7e]", value):
+                    raise ValueError(
+                        f"{name} can only have the letters A-Z and a-z, digits and marks such as . _ : @ - "
+                        "(put a name in another script in a title or a comment)."
+                    )
             if ws:
                 headers["AINS-Workspace"] = ws
             if act:
