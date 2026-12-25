@@ -476,6 +476,7 @@ export class ProjectMate {
       if (actor) headers["ains-actor"] = actor;
       if (kind) headers["ains-actor-kind"] = kind;
       if (session) headers["ains-session"] = session;
+      for (const [name, value] of Object.entries({ workspace: ws, actor, session })) assertHeaderId(value, name);
     }
     if (how.write) headers["idempotency-key"] = o.idempotencyKey || newKey();
     const key = headers["idempotency-key"];
@@ -572,6 +573,13 @@ function assertPathSeg(val: string, name: string): string {
     throw new RangeError(`${name} must be a single non-empty path segment without '/', '\\\\', '%', whitespace, or dot segments.`);
   }
   return val;
+}
+
+/** These ids travel as headers, and fetch refuses other characters with a bare TypeError that looks like a network fault. */
+function assertHeaderId(val: string | undefined, name: string): void {
+  if (val && /[^\x21-\x7e]/.test(val)) {
+    throw new RangeError(`${name} can only have the letters A-Z and a-z, digits and marks such as . _ : @ - (put a name in another script in a title or a comment).`);
+  }
 }
 
 /** Path ids as they are when valid, so ':', '@', and '+' in actor/session ids stay unencoded as expected. */
