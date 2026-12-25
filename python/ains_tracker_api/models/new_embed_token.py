@@ -21,9 +21,12 @@ class NewEmbedToken:
         actor_kind (NewEmbedTokenActorKind | Unset):  Default: NewEmbedTokenActorKind.PERSON.
         read_only (bool | Unset): A viewer who can look but not change. A read-only key can only mint these. Default:
             False.
-        scopes (list[str] | Unset): Optional granular capability scopes (e.g. `items:create`, `items:status`,
-            `comments:create`, `sessions:read`).
-        project_ids (list[str] | Unset): Optional allowlist of project ids this embed session can read or change.
+        scopes (list[str] | Unset): What the viewer may do besides reading: any of `items:create`, `items:update`,
+            `items:status`, `items:delete`, `comments:create`, `assign:self`, `assign:takeover`, `projects:create`,
+            `sessions:read`, `sessions:manage`. Left out, and without `read_only`: all of them but the two for sessions. An
+            empty list: read only.
+        project_ids (list[str] | Unset): The only projects the viewer can see or change, at most 20. Left out: every
+            project in the workspace. A project that does not exist is not an error: the board opens empty.
         ttl_seconds (int | Unset): How long the token may still be used to open a session. It can be used once. Default:
             120.
     """

@@ -11,6 +11,7 @@ from ..models.item_assignee_kind import ItemAssigneeKind
 from ..models.item_priority import ItemPriority
 from ..models.item_status import ItemStatus
 from ..models.item_updated_by_kind import ItemUpdatedByKind
+from ..models.item_waiting_on import ItemWaitingOn
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -35,6 +36,8 @@ class Item:
         version (int): An opaque number that changes when the item's content does. Send it back as `expected_version`;
             do not add to it.
         description (str | Unset):
+        waiting_on (ItemWaitingOn | Unset): Only on a waiting item that says why it waits: for a person (an answer, an
+            approval) or for a problem to be fixed. Gone when the item leaves waiting.
         parent_id (str | Unset):
         linked_ids (list[str] | Unset): Items this one depends on.
         links (list[ItemLink] | Unset): External pull requests, docs, or preview links attached to the item.
@@ -61,6 +64,7 @@ class Item:
     priority: ItemPriority
     version: int
     description: str | Unset = UNSET
+    waiting_on: ItemWaitingOn | Unset = UNSET
     parent_id: str | Unset = UNSET
     linked_ids: list[str] | Unset = UNSET
     links: list[ItemLink] | Unset = UNSET
@@ -94,6 +98,10 @@ class Item:
         version = self.version
 
         description = self.description
+
+        waiting_on: str | Unset = UNSET
+        if not isinstance(self.waiting_on, Unset):
+            waiting_on = self.waiting_on.value
 
         parent_id = self.parent_id
 
@@ -163,6 +171,8 @@ class Item:
         )
         if description is not UNSET:
             field_dict["description"] = description
+        if waiting_on is not UNSET:
+            field_dict["waiting_on"] = waiting_on
         if parent_id is not UNSET:
             field_dict["parent_id"] = parent_id
         if linked_ids is not UNSET:
@@ -218,6 +228,13 @@ class Item:
         version = d.pop("version")
 
         description = d.pop("description", UNSET)
+
+        _waiting_on = d.pop("waiting_on", UNSET)
+        waiting_on: ItemWaitingOn | Unset
+        if isinstance(_waiting_on, Unset):
+            waiting_on = UNSET
+        else:
+            waiting_on = ItemWaitingOn(_waiting_on)
 
         parent_id = d.pop("parent_id", UNSET)
 
@@ -300,6 +317,7 @@ class Item:
             priority=priority,
             version=version,
             description=description,
+            waiting_on=waiting_on,
             parent_id=parent_id,
             linked_ids=linked_ids,
             links=links,

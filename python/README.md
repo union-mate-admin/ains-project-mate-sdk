@@ -47,6 +47,10 @@ with ProjectMate(
             print("Stale version; current is", err.current_version)
             raise
 
+    # Waiting for an answer? Say so, and list what needs a person ("problem" is for blocked work)
+    pm.create_item("Pick the launch date", project_id="APP", status="waiting", waiting_on="person")
+    needs_me = pm.list_items(project_id="APP", waiting_on="person")
+
     # Conditional polling: free when nothing changed
     poll1 = pm.list_items(project_id="APP")
     poll2 = pm.list_items(project_id="APP", if_none_match=poll1["etag"])

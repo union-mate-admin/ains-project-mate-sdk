@@ -8,6 +8,7 @@ from attrs import define as _attrs_define
 from ..models.new_item_assignee_kind import NewItemAssigneeKind
 from ..models.new_item_priority import NewItemPriority
 from ..models.new_item_status import NewItemStatus
+from ..models.new_item_waiting_on import NewItemWaitingOn
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -25,6 +26,7 @@ class NewItem:
         project_id (str | Unset):
         description (str | Unset):
         status (NewItemStatus | Unset):
+        waiting_on (NewItemWaitingOn | Unset): Only with status waiting.
         priority (NewItemPriority | Unset):
         parent_id (str | Unset):
         assignee (str | Unset):
@@ -40,6 +42,7 @@ class NewItem:
     project_id: str | Unset = UNSET
     description: str | Unset = UNSET
     status: NewItemStatus | Unset = UNSET
+    waiting_on: NewItemWaitingOn | Unset = UNSET
     priority: NewItemPriority | Unset = UNSET
     parent_id: str | Unset = UNSET
     assignee: str | Unset = UNSET
@@ -60,6 +63,10 @@ class NewItem:
         status: str | Unset = UNSET
         if not isinstance(self.status, Unset):
             status = self.status.value
+
+        waiting_on: str | Unset = UNSET
+        if not isinstance(self.waiting_on, Unset):
+            waiting_on = self.waiting_on.value
 
         priority: str | Unset = UNSET
         if not isinstance(self.priority, Unset):
@@ -105,6 +112,8 @@ class NewItem:
             field_dict["description"] = description
         if status is not UNSET:
             field_dict["status"] = status
+        if waiting_on is not UNSET:
+            field_dict["waiting_on"] = waiting_on
         if priority is not UNSET:
             field_dict["priority"] = priority
         if parent_id is not UNSET:
@@ -143,6 +152,13 @@ class NewItem:
             status = UNSET
         else:
             status = NewItemStatus(_status)
+
+        _waiting_on = d.pop("waiting_on", UNSET)
+        waiting_on: NewItemWaitingOn | Unset
+        if isinstance(_waiting_on, Unset):
+            waiting_on = UNSET
+        else:
+            waiting_on = NewItemWaitingOn(_waiting_on)
 
         _priority = d.pop("priority", UNSET)
         priority: NewItemPriority | Unset
@@ -184,6 +200,7 @@ class NewItem:
             project_id=project_id,
             description=description,
             status=status,
+            waiting_on=waiting_on,
             priority=priority,
             parent_id=parent_id,
             assignee=assignee,

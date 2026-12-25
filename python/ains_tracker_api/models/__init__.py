@@ -54,10 +54,12 @@ from .item_patch_assignee_kind_type_0 import ItemPatchAssigneeKindType0
 from .item_patch_links_item import ItemPatchLinksItem
 from .item_patch_priority import ItemPatchPriority
 from .item_patch_status import ItemPatchStatus
+from .item_patch_waiting_on_type_0 import ItemPatchWaitingOnType0
 from .item_priority import ItemPriority
 from .item_response import ItemResponse
 from .item_status import ItemStatus
 from .item_updated_by_kind import ItemUpdatedByKind
+from .item_waiting_on import ItemWaitingOn
 from .json_rpc_request import JsonRpcRequest
 from .json_rpc_request_params import JsonRpcRequestParams
 from .label_session_ains_actor_kind import LabelSessionAINSActorKind
@@ -81,6 +83,7 @@ from .new_item_assignee_kind import NewItemAssigneeKind
 from .new_item_links_item import NewItemLinksItem
 from .new_item_priority import NewItemPriority
 from .new_item_status import NewItemStatus
+from .new_item_waiting_on import NewItemWaitingOn
 from .new_project import NewProject
 from .new_webhook import NewWebhook
 from .new_webhook_events_item import NewWebhookEventsItem
@@ -177,10 +180,12 @@ __all__ = (
     "ItemPatchLinksItem",
     "ItemPatchPriority",
     "ItemPatchStatus",
+    "ItemPatchWaitingOnType0",
     "ItemPriority",
     "ItemResponse",
     "ItemStatus",
     "ItemUpdatedByKind",
+    "ItemWaitingOn",
     "JsonRpcRequest",
     "JsonRpcRequestParams",
     "LabelSessionAINSActorKind",
@@ -204,6 +209,7 @@ __all__ = (
     "NewItemLinksItem",
     "NewItemPriority",
     "NewItemStatus",
+    "NewItemWaitingOn",
     "NewProject",
     "NewWebhook",
     "NewWebhookEventsItem",

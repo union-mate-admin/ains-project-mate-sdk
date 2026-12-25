@@ -56,6 +56,10 @@ if (taken?.item) {
   }
 }
 
+// Waiting for an answer? Say so, and list what needs a person ("problem" is for blocked work)
+await pm.createItem({ project_id: "APP", title: "Pick the launch date", status: "waiting", waiting_on: "person" });
+const needsMe = await pm.listItems({ project_id: "APP", waiting_on: "person" });
+
 // Conditional polling: free 304 when nothing changed
 const poll1 = await pm.listItems({ project_id: "APP" });
 if (poll1.modified && poll1.etag) {

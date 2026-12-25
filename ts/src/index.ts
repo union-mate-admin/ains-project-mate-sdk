@@ -103,6 +103,8 @@ export interface ListProjectsQuery {
 export interface ListItemsQuery {
   project_id?: string;
   status?: "backlog" | "in_progress" | "waiting" | "in_review" | "done" | string;
+  /** Only waiting items that wait for a person, or for a problem to be fixed. */
+  waiting_on?: "person" | "problem";
   priority?: "urgent" | "high" | "medium" | "low" | string;
   assignee?: string;
   owner?: ActorKind | string;
