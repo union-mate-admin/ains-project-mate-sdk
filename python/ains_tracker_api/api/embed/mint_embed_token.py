@@ -137,7 +137,8 @@ def sync_detailed(
      Call this from YOUR server, with your API key, when a page of yours needs a board. The token is
     short-lived and works once; it does not carry your key. The origin must be on the allow-list for
     this key (set it in the console), otherwise the answer is 403 with detail `origin_not_allowed`. A
-    read-only key can only mint `read_only` tokens (403, detail `read_only`). Charged as a read.
+    read-only key can only mint `read_only` tokens (403, detail `read_only`). A live key needs the App
+    plan (403, detail `plan_no_embed`); test keys work on every plan. Charged as a read.
 
     Args:
         ains_workspace (str | Unset):  Default: 'default'.
@@ -185,7 +186,8 @@ def sync(
      Call this from YOUR server, with your API key, when a page of yours needs a board. The token is
     short-lived and works once; it does not carry your key. The origin must be on the allow-list for
     this key (set it in the console), otherwise the answer is 403 with detail `origin_not_allowed`. A
-    read-only key can only mint `read_only` tokens (403, detail `read_only`). Charged as a read.
+    read-only key can only mint `read_only` tokens (403, detail `read_only`). A live key needs the App
+    plan (403, detail `plan_no_embed`); test keys work on every plan. Charged as a read.
 
     Args:
         ains_workspace (str | Unset):  Default: 'default'.
@@ -228,7 +230,8 @@ async def asyncio_detailed(
      Call this from YOUR server, with your API key, when a page of yours needs a board. The token is
     short-lived and works once; it does not carry your key. The origin must be on the allow-list for
     this key (set it in the console), otherwise the answer is 403 with detail `origin_not_allowed`. A
-    read-only key can only mint `read_only` tokens (403, detail `read_only`). Charged as a read.
+    read-only key can only mint `read_only` tokens (403, detail `read_only`). A live key needs the App
+    plan (403, detail `plan_no_embed`); test keys work on every plan. Charged as a read.
 
     Args:
         ains_workspace (str | Unset):  Default: 'default'.
@@ -274,7 +277,8 @@ async def asyncio(
      Call this from YOUR server, with your API key, when a page of yours needs a board. The token is
     short-lived and works once; it does not carry your key. The origin must be on the allow-list for
     this key (set it in the console), otherwise the answer is 403 with detail `origin_not_allowed`. A
-    read-only key can only mint `read_only` tokens (403, detail `read_only`). Charged as a read.
+    read-only key can only mint `read_only` tokens (403, detail `read_only`). A live key needs the App
+    plan (403, detail `plan_no_embed`); test keys work on every plan. Charged as a read.
 
     Args:
         ains_workspace (str | Unset):  Default: 'default'.

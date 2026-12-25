@@ -15,6 +15,7 @@ def _get_kwargs(
     *,
     project_id: str | Unset = UNSET,
     status: str | Unset = UNSET,
+    waiting_on: str | Unset = UNSET,
     priority: str | Unset = UNSET,
     assignee: str | Unset = UNSET,
     owner: str | Unset = UNSET,
@@ -49,6 +50,8 @@ def _get_kwargs(
     params["project_id"] = project_id
 
     params["status"] = status
+
+    params["waiting_on"] = waiting_on
 
     params["priority"] = priority
 
@@ -150,6 +153,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     project_id: str | Unset = UNSET,
     status: str | Unset = UNSET,
+    waiting_on: str | Unset = UNSET,
     priority: str | Unset = UNSET,
     assignee: str | Unset = UNSET,
     owner: str | Unset = UNSET,
@@ -168,6 +172,7 @@ def sync_detailed(
     Args:
         project_id (str | Unset):
         status (str | Unset):
+        waiting_on (str | Unset):
         priority (str | Unset):
         assignee (str | Unset):
         owner (str | Unset):
@@ -192,6 +197,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         project_id=project_id,
         status=status,
+        waiting_on=waiting_on,
         priority=priority,
         assignee=assignee,
         owner=owner,
@@ -218,6 +224,7 @@ def sync(
     client: AuthenticatedClient | Client,
     project_id: str | Unset = UNSET,
     status: str | Unset = UNSET,
+    waiting_on: str | Unset = UNSET,
     priority: str | Unset = UNSET,
     assignee: str | Unset = UNSET,
     owner: str | Unset = UNSET,
@@ -236,6 +243,7 @@ def sync(
     Args:
         project_id (str | Unset):
         status (str | Unset):
+        waiting_on (str | Unset):
         priority (str | Unset):
         assignee (str | Unset):
         owner (str | Unset):
@@ -261,6 +269,7 @@ def sync(
         client=client,
         project_id=project_id,
         status=status,
+        waiting_on=waiting_on,
         priority=priority,
         assignee=assignee,
         owner=owner,
@@ -281,6 +290,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     project_id: str | Unset = UNSET,
     status: str | Unset = UNSET,
+    waiting_on: str | Unset = UNSET,
     priority: str | Unset = UNSET,
     assignee: str | Unset = UNSET,
     owner: str | Unset = UNSET,
@@ -299,6 +309,7 @@ async def asyncio_detailed(
     Args:
         project_id (str | Unset):
         status (str | Unset):
+        waiting_on (str | Unset):
         priority (str | Unset):
         assignee (str | Unset):
         owner (str | Unset):
@@ -323,6 +334,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         project_id=project_id,
         status=status,
+        waiting_on=waiting_on,
         priority=priority,
         assignee=assignee,
         owner=owner,
@@ -347,6 +359,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     project_id: str | Unset = UNSET,
     status: str | Unset = UNSET,
+    waiting_on: str | Unset = UNSET,
     priority: str | Unset = UNSET,
     assignee: str | Unset = UNSET,
     owner: str | Unset = UNSET,
@@ -365,6 +378,7 @@ async def asyncio(
     Args:
         project_id (str | Unset):
         status (str | Unset):
+        waiting_on (str | Unset):
         priority (str | Unset):
         assignee (str | Unset):
         owner (str | Unset):
@@ -391,6 +405,7 @@ async def asyncio(
             client=client,
             project_id=project_id,
             status=status,
+            waiting_on=waiting_on,
             priority=priority,
             assignee=assignee,
             owner=owner,

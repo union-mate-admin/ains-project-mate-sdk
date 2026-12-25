@@ -348,6 +348,40 @@ class ProjectMateTest(unittest.TestCase):
         self.assertEqual(seen_urls, ["https://proxy.example/pm/tracker/v1/projects"])
         self.assertEqual(seen_accept, ["application/json"])
 
+    def test_a_waiting_item_says_what_it_waits_for(self) -> None:
+        bodies: list[Any] = []
+        queries: list[Any] = []
+
+        def handler(req: httpx2.Request) -> httpx2.Response:
+            if req.method == "GET":
+                queries.append(req.url.params.get("waiting_on"))
+                return httpx2.Response(200, json={"items": []})
+            body = json.loads(req.content)
+            bodies.append(body)
+            return httpx2.Response(200, json={"item": {"id": "APP-1", **body}})
+
+        pm = ProjectMate(
+            "ainsb_test_key",
+            base_url="https://projects.example",
+            client=httpx2.Client(base_url="https://projects.example", transport=httpx2.MockTransport(handler)),
+        )
+        made = pm.create_item("Pick a name", status="waiting", waiting_on="person")["item"]
+        self.assertEqual(made["waiting_on"], "person")
+        pm.create_item("Plain")
+        pm.update_item("APP-1", expected_version=1, waiting_on="problem")
+        pm.update_item("APP-1", expected_version=2, waiting_on=None)
+        pm.update_item("APP-1", expected_version=3, title="Named")
+        self.assertEqual([b.get("waiting_on", "absent") for b in bodies], ["person", "absent", "problem", None, "absent"])
+        pm.list_items(waiting_on="person")
+        self.assertEqual(list(pm.iter_items(waiting_on="problem")), [])
+        self.assertEqual(queries, ["person", "problem"])
+
+        raw = {"id": "APP-1", "key": "APP-1", "project_id": "APP", "title": "Pick a name", "status": "waiting", "priority": "medium", "version": 1}
+        it = Item.from_dict({**raw, "waiting_on": "person"})
+        self.assertEqual(it.waiting_on, "person")
+        self.assertEqual(it.to_dict()["waiting_on"], "person")
+        self.assertNotIn("waiting_on", Item.from_dict(raw).to_dict())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -374,3 +374,20 @@ test("typed error classification and retries reusing identical Idempotency-Key",
     IdempotencyConflictError,
   );
 });
+
+test("a waiting item says what it waits for: sent on create and update, cleared with null, and a list narrows to it", async () => {
+  await withMockServer(
+    (req, res) => (req.method === "GET" ? sendJson(res, 200, { items: [] }) : sendJson(res, 200, { item: { id: "APP-1", ...req.body } })),
+    async (baseUrl, reqs) => {
+      const pm = new ProjectMate({ apiKey: "ainsb_test_key", baseUrl });
+      const made = await pm.createItem({ title: "Pick a name", status: "waiting", waiting_on: "person" });
+      assert.equal(made.item?.waiting_on, "person");
+      await pm.updateItem("APP-1", { expected_version: 1, waiting_on: "problem" });
+      await pm.updateItem("APP-1", { expected_version: 2, waiting_on: null });
+      await pm.listItems({ waiting_on: "person" });
+      for await (const _ of pm.iterItems({ waiting_on: "problem" })) assert.fail("no items");
+      assert.deepEqual(reqs.slice(0, 3).map((r) => r.body.waiting_on), ["person", "problem", null]);
+      assert.deepEqual(reqs.slice(3).map((r) => r.query.waiting_on), ["person", "problem"]);
+    },
+  );
+});

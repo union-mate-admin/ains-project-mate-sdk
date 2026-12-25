@@ -8,6 +8,7 @@ from attrs import define as _attrs_define
 from ..models.item_patch_assignee_kind_type_0 import ItemPatchAssigneeKindType0
 from ..models.item_patch_priority import ItemPatchPriority
 from ..models.item_patch_status import ItemPatchStatus
+from ..models.item_patch_waiting_on_type_0 import ItemPatchWaitingOnType0
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -25,6 +26,8 @@ class ItemPatch:
         title (str | Unset):
         description (str | Unset):
         status (ItemPatchStatus | Unset):
+        waiting_on (ItemPatchWaitingOnType0 | None | Unset): Only while the item is waiting; null clears it. It goes by
+            itself when the item leaves waiting.
         priority (ItemPatchPriority | Unset):
         parent_id (None | str | Unset):
         linked_ids (list[str] | Unset):
@@ -39,6 +42,7 @@ class ItemPatch:
     title: str | Unset = UNSET
     description: str | Unset = UNSET
     status: ItemPatchStatus | Unset = UNSET
+    waiting_on: ItemPatchWaitingOnType0 | None | Unset = UNSET
     priority: ItemPatchPriority | Unset = UNSET
     parent_id: None | str | Unset = UNSET
     linked_ids: list[str] | Unset = UNSET
@@ -58,6 +62,14 @@ class ItemPatch:
         status: str | Unset = UNSET
         if not isinstance(self.status, Unset):
             status = self.status.value
+
+        waiting_on: None | str | Unset
+        if isinstance(self.waiting_on, Unset):
+            waiting_on = UNSET
+        elif isinstance(self.waiting_on, ItemPatchWaitingOnType0):
+            waiting_on = self.waiting_on.value
+        else:
+            waiting_on = self.waiting_on
 
         priority: str | Unset = UNSET
         if not isinstance(self.priority, Unset):
@@ -117,6 +129,8 @@ class ItemPatch:
             field_dict["description"] = description
         if status is not UNSET:
             field_dict["status"] = status
+        if waiting_on is not UNSET:
+            field_dict["waiting_on"] = waiting_on
         if priority is not UNSET:
             field_dict["priority"] = priority
         if parent_id is not UNSET:
@@ -153,6 +167,23 @@ class ItemPatch:
             status = UNSET
         else:
             status = ItemPatchStatus(_status)
+
+        def _parse_waiting_on(data: object) -> ItemPatchWaitingOnType0 | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                waiting_on_type_0 = ItemPatchWaitingOnType0(data)
+
+                return waiting_on_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(ItemPatchWaitingOnType0 | None | Unset, data)
+
+        waiting_on = _parse_waiting_on(d.pop("waiting_on", UNSET))
 
         _priority = d.pop("priority", UNSET)
         priority: ItemPatchPriority | Unset
@@ -225,6 +256,7 @@ class ItemPatch:
             title=title,
             description=description,
             status=status,
+            waiting_on=waiting_on,
             priority=priority,
             parent_id=parent_id,
             linked_ids=linked_ids,

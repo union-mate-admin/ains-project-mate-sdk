@@ -373,7 +373,7 @@ export interface paths {
         put?: never;
         /**
          * Mint an embed token
-         * @description Call this from YOUR server, with your API key, when a page of yours needs a board. The token is short-lived and works once; it does not carry your key. The origin must be on the allow-list for this key (set it in the console), otherwise the answer is 403 with detail `origin_not_allowed`. A read-only key can only mint `read_only` tokens (403, detail `read_only`). Charged as a read.
+         * @description Call this from YOUR server, with your API key, when a page of yours needs a board. The token is short-lived and works once; it does not carry your key. The origin must be on the allow-list for this key (set it in the console), otherwise the answer is 403 with detail `origin_not_allowed`. A read-only key can only mint `read_only` tokens (403, detail `read_only`). A live key needs the App plan (403, detail `plan_no_embed`); test keys work on every plan. Charged as a read.
          */
         post: operations["mint_embed_token"];
         delete?: never;
@@ -432,6 +432,11 @@ export interface components {
             description?: string;
             /** @enum {string} */
             status?: "backlog" | "in_progress" | "waiting" | "in_review" | "done";
+            /**
+             * @description Only with status waiting.
+             * @enum {string}
+             */
+            waiting_on?: "person" | "problem";
             /** @enum {string} */
             priority?: "urgent" | "high" | "medium" | "low";
             parent_id?: string;
@@ -453,6 +458,8 @@ export interface components {
             description?: string;
             /** @enum {string} */
             status?: "backlog" | "in_progress" | "waiting" | "in_review" | "done";
+            /** @description Only while the item is waiting; null clears it. It goes by itself when the item leaves waiting. */
+            waiting_on?: ("person" | "problem") | null;
             /** @enum {string} */
             priority?: "urgent" | "high" | "medium" | "low";
             parent_id?: string | null;
@@ -568,6 +575,11 @@ export interface components {
             description?: string;
             /** @enum {unknown} */
             status: "backlog" | "in_progress" | "waiting" | "in_review" | "done";
+            /**
+             * @description Only on a waiting item that says why it waits: for a person (an answer, an approval) or for a problem to be fixed. Gone when the item leaves waiting.
+             * @enum {unknown}
+             */
+            waiting_on?: "person" | "problem";
             /** @enum {unknown} */
             priority: "urgent" | "high" | "medium" | "low";
             parent_id?: string;
@@ -820,9 +832,9 @@ export interface components {
              * @default false
              */
             read_only: boolean;
-            /** @description Optional granular capability scopes (e.g. `items:create`, `items:status`, `comments:create`, `sessions:read`). */
+            /** @description What the viewer may do besides reading: any of `items:create`, `items:update`, `items:status`, `items:delete`, `comments:create`, `assign:self`, `assign:takeover`, `projects:create`, `sessions:read`, `sessions:manage`. Left out, and without `read_only`: all of them but the two for sessions. An empty list: read only. */
             scopes?: string[];
-            /** @description Optional allowlist of project ids this embed session can read or change. */
+            /** @description The only projects the viewer can see or change, at most 20. Left out: every project in the workspace. A project that does not exist is not an error: the board opens empty. */
             project_ids?: string[];
             /**
              * @description How long the token may still be used to open a session. It can be used once.
@@ -1257,6 +1269,8 @@ export interface operations {
             query?: {
                 project_id?: string;
                 status?: string;
+                /** @description Only waiting items that wait for a person, or for a problem to be fixed: person or problem. */
+                waiting_on?: string;
                 priority?: string;
                 assignee?: string;
                 owner?: string;
@@ -6613,7 +6627,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The page's origin is not the token's, or is no longer on your list (detail `origin_not_allowed`). */
+            /** @description The page's origin is not the token's, or is no longer on your list (detail `origin_not_allowed`); or the account's plan does not include live embeds (detail `plan_no_embed`). */
             403: {
                 headers: {
                     [name: string]: unknown;

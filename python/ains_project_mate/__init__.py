@@ -45,9 +45,11 @@ __all__ = [
     "verify_webhook",
     "DEFAULT_BASE_URL",
 ]
-__version__ = "0.3.3"
+__version__ = "0.3.4"
 
 ActorKind = Literal["agent", "person"]
+# why a waiting item waits: for a person, or for a problem to be fixed
+WaitingOn = Literal["person", "problem"]
 DEFAULT_BASE_URL = "https://projects.ai-no-te.io"
 _SAFE_SEG = re.compile(r"\A[A-Za-z0-9._:@+-]+\Z")
 _BAD_SEG = re.compile(r"[/\\%\s\x00-\x1f\x7f]")
@@ -379,6 +381,7 @@ class ProjectMate:
         *,
         project_id: str | None = None,
         status: str | None = None,
+        waiting_on: WaitingOn | None = None,
         priority: str | None = None,
         assignee: str | None = None,
         owner: ActorKind | None = None,
@@ -401,6 +404,7 @@ class ProjectMate:
                 {
                     "project_id": project_id,
                     "status": status,
+                    "waiting_on": waiting_on,
                     "priority": priority,
                     "assignee": assignee,
                     "owner": owner,
@@ -426,6 +430,7 @@ class ProjectMate:
         *,
         project_id: str | None = None,
         status: str | None = None,
+        waiting_on: WaitingOn | None = None,
         priority: str | None = None,
         assignee: str | None = None,
         owner: ActorKind | None = None,
@@ -442,6 +447,7 @@ class ProjectMate:
             page = self.list_items(
                 project_id=project_id,
                 status=status,
+                waiting_on=waiting_on,
                 priority=priority,
                 assignee=assignee,
                 owner=owner,
@@ -466,6 +472,7 @@ class ProjectMate:
         project_id: str | None = None,
         description: str | None = None,
         status: str | None = None,
+        waiting_on: WaitingOn | None = None,
         priority: str | None = None,
         parent_id: str | None = None,
         linked_ids: list[str] | None = None,
@@ -487,6 +494,7 @@ class ProjectMate:
                 "project_id": project_id,
                 "description": description,
                 "status": status,
+                "waiting_on": waiting_on,
                 "priority": priority,
                 "parent_id": parent_id,
                 "linked_ids": linked_ids,
@@ -530,6 +538,7 @@ class ProjectMate:
         title: Any = _UNSET,
         description: Any = _UNSET,
         status: Any = _UNSET,
+        waiting_on: Any = _UNSET,
         priority: Any = _UNSET,
         parent_id: Any = _UNSET,
         linked_ids: Any = _UNSET,
@@ -550,6 +559,7 @@ class ProjectMate:
             "title": title,
             "description": description,
             "status": status,
+            "waiting_on": waiting_on,
             "priority": priority,
             "parent_id": parent_id,
             "linked_ids": linked_ids,
