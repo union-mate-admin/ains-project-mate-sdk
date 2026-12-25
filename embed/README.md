@@ -56,6 +56,7 @@ app.post("/tracker-token", requireLoggedInUser, async (req, res) => {
 ```
 
 - **Address:** `https://projects.ai-no-te.io` is both the API's address and `host` below, for test and live keys.
+- **Plan:** test keys can embed on every plan. Live keys need the App plan; without it the answer is `403` with detail `plan_no_embed`.
 - **Workspace:** a name that has never been used is not an error; the board opens empty. If a board is empty when it should not be, compare this name with the one your agents write to.
 - **Without `scopes` and without `read_only`** the viewer can change everything: create, edit, move and delete items, comment, take items over, create projects. The active sessions view always needs the scope `sessions:read`.
 - **Without `project_ids`** the viewer sees every project in the workspace.
