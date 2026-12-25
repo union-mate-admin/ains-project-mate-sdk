@@ -1,6 +1,6 @@
 {
   "name": "project-mate",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A shared work list for several agents and people: take the next item, hold it while you work, hand off with a note.",
   "author": {
     "name": "AINS",
