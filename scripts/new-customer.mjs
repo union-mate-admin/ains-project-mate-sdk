@@ -1,8 +1,9 @@
 // Walks the path a new customer walks, as it is written today: the live docs' commands, the published packages' own README
 // samples, the MCP server, and the mistakes people make first. It needs a test key (AINS_API_KEY=ainsb_test_...) and refuses any
 // other: nothing here is charged. Each part works in a workspace of its own and deletes it at the end.
-//   node scripts/new-customer.mjs [docs|ts|python|mcp|errors ...]        (all parts when none is named)
+//   node scripts/new-customer.mjs [docs|ts|python|mcp|errors|waiting ...]        (all parts when none is named)
 import { spawnSync } from "node:child_process";
+import { createHmac } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -138,7 +139,41 @@ async function errors() {
   await clear(ws);
 }
 
-const parts = { docs: async () => { await docs("quickstart"); await docs("shared-boards"); }, ts: () => pkg("ts"), python: () => pkg("python"), mcp, errors };
+/** What a waiting item waits for, what a person approved, and pull requests: signed events of a made-up pull request, as GitHub sends them. */
+async function waiting() {
+  const ws = `${run}-waiting`, as = (actor, kind) => ({ workspace: ws, headers: { "ains-actor": actor, "ains-actor-kind": kind } }), agent = as("builder", "agent"), person = as("reviewer", "person");
+  const make = async (body) => (await call("POST", "/items", { ...agent, body: { project_id: "APP", ...body } })).json?.item;
+  const get = async (id) => (await call("GET", `/items/${id}`, agent)).json?.item;
+  const patch = (o, i, body) => call("PATCH", `/items/${i.id}`, { ...o, body: { expected_version: i.version, ...body } });
+  await call("POST", "/projects", { ...person, body: { key: "APP", name: "Launch" } });
+  const a = await make({ title: "Sign off the wording", status: "waiting", waiting_on: "person" }), b = await make({ title: "Fix the build" });
+  check(a?.waiting_on === "person", "waiting: an item says that it needs a person");
+  const b1 = (await patch(agent, b, { status: "waiting", waiting_on: "problem" })).json?.item; check(b1?.waiting_on === "problem", "waiting: an item says that it is blocked");
+  const list = (await call("GET", "/items?waiting_on=person", agent)).json?.items ?? []; check(list.length === 1 && list[0].id === a.id, "waiting: the list narrows to what needs a person");
+  const b2 = (await patch(agent, b1, { status: "backlog" })).json?.item; check(b2?.status === "backlog" && !("waiting_on" in b2), "waiting: the reason goes with the status");
+  const no = await patch(agent, b2, { waiting_on: "person" }); check(no.status === 422 && no.json?.error?.detail === "invalid_waiting_on", "waiting: refused on an item that does not wait", hide(no.text).slice(0, 300));
+
+  const set = await call("PATCH", "/workspace/settings", { ...person, body: { require_review: true } }); check(set.status === 200, "approval: a person must approve", hide(set.text).slice(0, 200));
+  const early = await patch(agent, b2, { status: "done" }); check(early.status === 403, "approval: an agent cannot set done", hide(early.text).slice(0, 200));
+  const done = (await patch(person, b2, { status: "done" })).json?.item; check(done?.status === "done", "approval: a person can");
+  const edit = await patch(agent, done, { title: "Something else" }); check(edit.status === 403 && edit.json?.error?.detail === "review_required", "approval: an agent cannot change what was approved", hide(edit.text).slice(0, 300));
+  const sneak = await patch(agent, done, { waiting_on: "person" }); check(sneak.status === 422 && (await get(b.id)).version === done.version, "approval: nor with waiting_on");
+  await call("PATCH", "/workspace/settings", { ...person, body: { require_review: false } });
+
+  const c = (await call("POST", "/workspace/github", { ...person, body: { description: "walk" } })).json?.connection; check(c?.secret, "pull request: connected");
+  const n = 1 + (Date.now() % 900000000), event = async (action, x, at) => {
+    const raw = JSON.stringify({ action, repository: { full_name: "example/example" }, pull_request: { number: n, title: "Wording", body: null, draft: false, state: "open", merged: false, updated_at: at, author_association: "NONE", head: { ref: a.id, repo: { id: 1 } }, base: { repo: { id: 1 } }, ...x } });
+    return call("POST", new URL(c.path, API).href, { key: "", raw, headers: { "x-github-event": "pull_request", "x-hub-signature-256": `sha256=${createHmac("sha256", c.secret).update(raw).digest("hex")}` } });
+  };
+  const until = async (f) => { let i; for (let k = 0; k < 10; k++) { i = await get(a.id); if (f(i)) break; await sleep(4); } return i; };
+  await event("opened", {}, "2026-12-25T00:00:01Z"); const p1 = await until((i) => i.pull_requests?.length);
+  check(p1.pull_requests?.[0]?.state === "open", "pull request: the item shows it", JSON.stringify(p1.pull_requests));
+  await event("closed", { state: "closed", merged: true }, "2026-12-25T00:00:02Z"); const p2 = await until((i) => i.status === "done");
+  check(p2.status === "done" && !("waiting_on" in p2) && p2.pull_requests?.[0]?.state === "merged", "pull request: merged, the item is done and waits for nobody", `${p2.status} ${p2.waiting_on ?? "-"}`);
+  await clear(ws);
+}
+
+const parts = { docs: async () => { await docs("quickstart"); await docs("shared-boards"); }, ts: () => pkg("ts"), python: () => pkg("python"), mcp, errors, waiting };
 for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(parts)) {
   try { await parts[name](); } catch (e) { check(false, `${name} stopped`, String(e?.stack ?? e).slice(0, 400)); }
 }
