@@ -91,6 +91,8 @@ async function mcp() {
   await tool("project_list", {}); await tool("assign_next", { project_id: "APP" }, false);
   await tool("project_create", { key: "APP", name: "Launch" }); await tool("item_create", { project_id: "APP", title: "Write onboarding guide" });
   await tool("assign_next", { project_id: "APP", unblocked_only: true }); await tool("item_update", { id: "APP-1", status: "in_progress" }, false);
+  // a second chat under the same name: it is told apart, and what the first one holds is not its to take
+  await tool("who_am_i", { session: "run-2" }); await tool("assign", { id: "APP-1", session: "run-2" }, false);
   await tool("my_items", {});
   await clear(ws);
 }
