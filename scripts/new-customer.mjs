@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const KEY = process.env.AINS_API_KEY ?? "";
 if (!KEY.startsWith("ainsb_test_")) { console.error("Set AINS_API_KEY to a test key (ainsb_test_...)."); process.exit(2); }
@@ -63,16 +64,19 @@ const sample = (readme, lang, ws) => readme.match(new RegExp("```" + lang + "\\n
 async function pkg(lang) {
   const ws = `${run}-${lang}`, env = { ...process.env, AINS_API_KEY: KEY };
   const sh = (cmd, args) => spawnSync(cmd, args, { cwd: dir, encoding: "utf8", env, timeout: 300_000 });
-  const mine = process.env.README_FROM === "repo" && ((d) => readFileSync(new URL(`../${d}/README.md`, import.meta.url), "utf8")); // before a release: the samples about to be published
+  const mine = process.env.README_FROM === "repo" && ((d) => readFileSync(new URL(`../${d}/README.md`, import.meta.url), "utf8")); // before a release: the samples and the packages about to be published
+  const from = (d) => fileURLToPath(new URL(`../${d}`, import.meta.url));
   let r, readme, version;
   if (lang === "ts") {
     writeFileSync(join(dir, "package.json"), '{"type":"module"}');
-    r = sh("npm", ["install", "ains-project-mate", "--no-audit", "--no-fund"]); check(r.status === 0, "npm install ains-project-mate", r.stderr.slice(-300));
+    let what = "ains-project-mate";
+    if (mine) { r = sh("npm", ["ci", "--prefix", from("ts"), "--no-audit", "--no-fund"]); r = sh("npm", ["pack", from("ts"), "--silent"]); what = `./${r.stdout.trim().split("\n").pop()}`; }
+    r = sh("npm", ["install", what, "--no-audit", "--no-fund"]); check(r.status === 0, "npm install ains-project-mate", r.stderr.slice(-300));
     readme = readFileSync(join(dir, "node_modules/ains-project-mate/README.md"), "utf8"); version = JSON.parse(readFileSync(join(dir, "node_modules/ains-project-mate/package.json"), "utf8")).version;
     if (mine) readme = mine("ts");
     writeFileSync(join(dir, "sample.ts"), sample(readme, "ts", ws)); r = sh("node", ["--experimental-strip-types", "--no-warnings", "sample.ts"]);
   } else {
-    r = sh("python3", ["-m", "venv", "venv"]); r = sh("venv/bin/pip", ["install", "-q", "ains-project-mate"]); check(r.status === 0, "pip install ains-project-mate", r.stderr.slice(-300));
+    r = sh("python3", ["-m", "venv", "venv"]); r = sh("venv/bin/pip", ["install", "-q", mine ? from("python") : "ains-project-mate"]); check(r.status === 0, "pip install ains-project-mate", r.stderr.slice(-300));
     const m = JSON.parse(sh("venv/bin/python", ["-c", "import importlib.metadata as m, json; d = m.metadata('ains-project-mate'); print(json.dumps([d['Version'], d.get_payload()]))"]).stdout); [version, readme] = m;
     if (mine) readme = mine("python");
     writeFileSync(join(dir, "sample.py"), sample(readme, "python", ws)); r = sh("venv/bin/python", ["sample.py"]);
