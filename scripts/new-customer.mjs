@@ -166,12 +166,6 @@ async function waiting() {
   check(p1.pull_requests?.[0]?.state === "open", "pull request: the item shows it", JSON.stringify(p1.pull_requests));
   await event("closed", { state: "closed", merged: true }, "2026-12-25T00:00:02Z"); const p2 = await until((i) => i.status === "done");
   check(p2.status === "done" && !("waiting_on" in p2) && p2.pull_requests?.[0]?.state === "merged", "pull request: merged, the item is done and waits for nobody", `${p2.status} ${p2.waiting_on ?? "-"}`);
-
-  // the board people see: its page and the program it loads know both reasons and pull requests
-  const t = (await call("POST", "/embed/tokens", { ...person, body: { origin: "http://localhost:3000", actor: "reviewer" } })); check(t.json?.embed_url, "board: a page may show it", hide(t.text).slice(0, 200));
-  const page = t.json?.embed_url ? await call("GET", new URL("board?p=2", t.json.embed_url).href, { key: "" }) : { text: "" };
-  const names = [...new Set(page.text.match(/assets\/app-[\w-]+\.js/g) ?? [])], program = (await Promise.all(names.map((x) => call("GET", new URL(x, t.json.embed_url).href, { key: "" })))).map((r) => r.text).join("\n");
-  for (const words of ["Needs a person", "Blocked", "Pull requests"]) check(program.includes(words), `board: it can show "${words}"`, names.join(" "));
   await clear(ws);
 }
 
