@@ -18,24 +18,26 @@ your page ──getAuthToken()──▶ your server ──POST /tracker/v1/embed
 
 Console → Project Mate → Embed → add every origin that will show the embed, exactly as `https://app.example.com`
 (scheme and host, no path, no wildcard; at most 10). Sandbox accounts may also use `http://localhost:<port>`.
-An origin that is not listed cannot frame the embed, and cannot get a token. The console shows your **embed id** (`e` + 16 hex).
+An origin that is not listed cannot frame the embed, and cannot get a token. The console shows your **embed id** (`e` + 16 hex); it is also `embed_id` in the answer when your server mints a token.
+
+This step and creating the key are for a person: they sign in at <https://dev-projectmate.ai-no-te.io/origins/>. Everything below can be done by a coding agent.
 
 ## 2. Mint tokens on YOUR server (never in the browser)
 
 The API key stays on your server. The token is single use and lives two minutes; it is bound to your page's origin.
 
 ```js
-// Node 18+, any framework. API_KEY comes from your secret store.
+// Node 18+, any framework. AINS_API_KEY comes from your secret store.
 import express from "express";
 const app = express();
 
 app.post("/tracker-token", requireLoggedInUser, async (req, res) => {
-  const r = await fetch("https://api.example.com/tracker/v1/embed/tokens", {
+  const r = await fetch("https://projects.ai-no-te.io/tracker/v1/embed/tokens", {
     method: "POST",
     headers: {
-      authorization: `Bearer ${process.env.TRACKER_API_KEY}`,
+      authorization: `Bearer ${process.env.AINS_API_KEY}`,
       "content-type": "application/json",
-      "ains-workspace": "default",            // the workspace this person sees
+      "ains-workspace": "default",            // the workspace this person sees; any name, made on the first write
     },
     body: JSON.stringify({
       origin: "https://app.example.com",      // your page's origin, must be on the allow-list
@@ -53,15 +55,22 @@ app.post("/tracker-token", requireLoggedInUser, async (req, res) => {
 });
 ```
 
+- **Address:** `https://projects.ai-no-te.io` is both the API's address and `host` below, for test and live keys.
+- **Workspace:** a name that has never been used is not an error; the board opens empty. If a board is empty when it should not be, compare this name with the one your agents write to.
+- **Without `scopes` and without `read_only`** the viewer can change everything: create, edit, move and delete items, comment, take items over, create projects. The active sessions view always needs the scope `sessions:read`.
+- **Without `project_ids`** the viewer sees every project in the workspace.
+
 A token is for one page load: call your route each time (the SDK does, see below). Do not cache or log tokens.
 
 ## 3. Show the board
+
+The frame fills its element, so give the element a height (`<div id="board" style="height: 640px"></div>`), set `frameParams.height`, or use `autoHeight: true`. Without one the board is a strip about 150 pixels high.
 
 ```js
 import { init, BoardEmbed, EmbedEvent, HostEvent, Action, AuthStatus } from "ains-project-mate-embed";
 
 init({
-  host: "https://api.example.com",
+  host: "https://projects.ai-no-te.io",
   embedId: "e0123456789abcdef",
   getAuthToken: () => fetch("/tracker-token", { method: "POST" }).then((r) => r.json()).then((j) => j.token),
   customizations: {
@@ -90,7 +99,17 @@ function Work() {
 
 A changed look, wording, language, filter or list of hidden actions is sent to the open board. Other changed props open a new one.
 
-**No bundler:** load `dist/tracker-embed.min.js` with a script tag. The same names are on the global `TrackerEmbed`.
+**No bundler:** either file works, from your own server or a public copy of the package:
+
+```html
+<!-- names on window.TrackerEmbed -->
+<script src="https://cdn.jsdelivr.net/npm/ains-project-mate-embed@1.0.0/dist/tracker-embed.min.js"></script>
+
+<!-- or as a module -->
+<script type="module">
+  import { init, BoardEmbed } from "https://cdn.jsdelivr.net/npm/ains-project-mate-embed@1.0.0/dist/tracker-embed.esm.js";
+</script>
+```
 
 ## Reference
 
@@ -193,7 +212,7 @@ Only these; anything else is dropped (you get an `error` event `theme_dropped` n
 
 - Everything works with third-party cookies blocked (Safari, Firefox strict mode, Chrome's phase-out): the embed uses no cookies and no browser storage.
 - The frame is sandboxed (`allow-scripts allow-same-origin allow-popups allow-forms`; forms in it never leave our page) and gets no device permissions.
-- Your page's Content-Security-Policy needs `frame-src https://api.example.com` (and `script-src` for wherever you host this file).
+- Your page's Content-Security-Policy needs `frame-src https://projects.ai-no-te.io` (and `script-src` for wherever you host this file).
 - `host` must be https (http only for localhost) and must not be your own page's origin; the SDK refuses both. `itemId` is 1 to 64 characters of letters, digits and `._:-`.
 - If the embed cannot start you get `error` events with a `detail` (`auth_rejected`, `session_failed` with `token_used`, `origin_not_allowed`, `unavailable`, ...). Temporary failures are retried by itself (three tries); `token_used` and `origin_not_allowed` are not.
 - If your page is itself shown inside another site's frame, that site's origin must be on the allow-list too (the browser checks every ancestor).
